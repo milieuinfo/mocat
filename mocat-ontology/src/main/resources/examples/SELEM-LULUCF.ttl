@@ -1,0 +1,657 @@
+# =============================================================================
+# SELEM - LULUCF simulation model
+# (Spatially Explicit Landuse Emission Model - Land Use, Land Use Change and Forestry)
+#
+# Structure follows the MoCAT "Simulation model vocabulary and API" specification
+# (plan layer / execution layer / data layer).
+# =============================================================================
+
+@prefix dcat:                <http://www.w3.org/ns/dcat#> .
+@prefix dcterms:             <http://purl.org/dc/terms/> .
+@prefix foaf:                <http://xmlns.com/foaf/0.1/> .
+@prefix geo:                 <http://www.opengis.net/ont/geosparql#> .
+@prefix mocat:               <http://example.org/ontology/mocat#> .
+@prefix org:                 <http://www.w3.org/ns/org#> .
+@prefix owl:                 <http://www.w3.org/2002/07/owl#> .
+@prefix p-plan:              <http://purl.org/net/p-plan#> .
+@prefix prov:                <http://www.w3.org/ns/prov#> .
+@prefix rdf:                 <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:                <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:                  <http://www.w3.org/ns/shacl#> .
+@prefix skos:                <http://www.w3.org/2004/02/skos/core#> .
+@prefix sosa:                <http://www.w3.org/ns/sosa/> .
+@prefix spdx-sw:             <https://spdx.org/rdf/3.0.1/terms/Software/> .
+@prefix spdx-purpose:        <https://spdx.org/rdf/3.0.1/terms/Software/SoftwarePurpose/> .
+@prefix xsd:                 <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:                  <http://example.org/> .
+
+@prefix omg-catalog:         <https://data.omgeving.vlaanderen.be/id/catalog/> .
+@prefix omg-simulationmodel: <https://data.omgeving.vlaanderen.be/id/simulationmodel/> .
+@prefix omg-simulationrun:   <https://data.omgeving.vlaanderen.be/id/simulationrun/> .
+@prefix omg-agent:           <https://data.omgeving.vlaanderen.be/id/agent/> .
+@prefix omg-schema:          <https://data.omgeving.vlaanderen.be/id/schema/> .
+@prefix omg-shacl:           <https://data.omgeving.vlaanderen.be/id/shacl/> .
+@prefix omg-dataset:         <https://data.omgeving.vlaanderen.be/id/dataset/> .
+@prefix omg-distribution:    <https://data.omgeving.vlaanderen.be/id/distribution/> .
+@prefix omg-concept:         <https://data.omgeving.vlaanderen.be/id/concept/lulucf-landuse-category/> .
+
+
+# =============================================================================
+# Organisations
+# =============================================================================
+
+ex:OMG
+    a              foaf:Organization, prov:Agent ;
+    foaf:name      "Departement Omgeving"@nl ;
+    foaf:page      <https://omgeving.vlaanderen.be> .
+
+ex:VITO
+    a              foaf:Organization, prov:Agent ;
+    foaf:name      "VITO NV - Vlaamse Instelling voor Technologisch Onderzoek"@nl ;
+    foaf:page      <https://vito.be> .
+
+
+# =============================================================================
+# Catalog
+# =============================================================================
+
+omg-catalog:OpenDataCatalogue
+    a              dcat:Catalog ;
+    dcterms:title  "Catalogue of Simulation Models"@en ;
+    dcterms:publisher ex:OMG ;
+    mocat:model    omg-simulationmodel:selem-lulucf ;
+    dcat:dataset   omg-dataset:lulucf-lu-r2027,
+                   omg-dataset:lulucf-landuse-category,
+                   omg-dataset:lulucf-parameter-r2027,
+                   omg-dataset:flemish-region-territory,
+                   omg-dataset:lulucf-run-r2027-configuration,
+                   omg-dataset:lulucf-luc-r2027,
+                   omg-dataset:lulucf-cr-r2027,
+                   omg-dataset:lulucf-ei-r2027,
+                   omg-dataset:lulucf-crt-r2027 .
+
+
+# =============================================================================
+# PLAN LAYER - Simulation model
+# =============================================================================
+
+omg-simulationmodel:selem-lulucf
+    a                   mocat:SimulationModel, prov:Plan, p-plan:Step ;
+    dcterms:title       "SELEM - LULUCF"@en ;
+    dcterms:alternative "Spatially Explicit Landuse Emission Model"@en ;
+    dcterms:description """SELEM is a proof-of-concept calculation method for the reporting of greenhouse gas (GHG) emissions and carbon
+removals from Land Use, Land Use Change and Forestry (LULUCF), following the IPCC guidelines.
+SELEM was developed by the Flemish Region in the period 2025-2026 as a proof-of-concept to replace spreadsheet-based calucation methods.
+It uses location-specific (geographically explicit, IPCC approach 3) rasterized land use data (e.g. 10 m x 10 m raster cells)
+and works with arbitrary land use categories that are not hard-coded in the model.
+For each raster tile it calculates a land use change matrix (reference year 1990), the carbon reservoir,
+the change in carbon stock (delta carbon) and the resulting emissions, and aggregates these into an
+emission inventory . It can calculate emissions and removals of the
+past, or of the future for policy scenarios (WEM, WAM, WOM).
+The tool is built written in Python (NumPy) and calculation can be executed in parallel using pySpark."""@en ;
+    dcat:keyword        "LULUCF"@en, "greenhouse gas emissions"@en, "carbon removals"@en, "land use"@en,
+                        "land use change"@en, "forestry"@en, "carbon stock"@en, "IPCC"@en,
+                        "emission inventory"@en, "simulation"@en ;
+    dcat:theme          <http://www.eionet.europa.eu/gemet/concept/7702> ,                                   # GEMET: simulation
+                        <http://publications.europa.eu/resource/authority/data-theme/ENVI> ,
+                        <http://publications.europa.eu/resource/authority/data-theme/AGRI> ;
+    dcterms:publisher   ex:OMG ;
+    dcterms:license     <https://interoperable-europe.ec.europa.eu/licence/european-union-public-licence-version-12-or-later-eupl> ; # TODO: confirm open-source licence
+    dcat:landingPage    <https://github.com/milieuinfo/lulucf-selem> ;     # TODO: this is a private repo still
+    dcat:version        "0.0.9.dev" ;
+    dcterms:issued      "2026-11-26"^^xsd:date ;                           # TODO
+    dcterms:modified    "2026-11-26"^^xsd:date ;                           # TODO
+    dcat:endpointURL    <https://api.omgeving.vlaanderen.be/simulation/selem-lulucf> ; # TODO: Simulation Model API endpoint
+    mocat:input         omg-schema:LULUCFRunConfigurationSchema ,
+                        omg-schema:LULUCFLandUseSchema ,
+                        omg-schema:LULUCFLandUseCategorySchema ,
+                        omg-schema:LULUCFParameterSchema ,
+                        omg-schema:TerritorySchema ,
+                        omg-schema:LULUCFPolicyScenarioSchema ;
+    mocat:output        omg-schema:LULUCFLandUseChangeSchema ,
+                        omg-schema:LULUCFCarbonReservoirSchema ,
+                        omg-schema:LULUCFDeltaCarbonSchema ,
+                        omg-schema:LULUCFEmissionInventorySchema ,
+                        omg-schema:LULUCFCRTSchema .
+
+
+# =============================================================================
+# PLAN LAYER - Data specifications (p-plan:Variable) and SHACL shapes
+# Input and output files are Parquet / GeoTIFF (not RDF); the shapes describe
+# their structure so that compatibility can be checked after conversion to RDF.
+# =============================================================================
+
+# Prefix declarations used by SHACL-SPARQL constraints
+<https://data.omgeving.vlaanderen.be/id/shacl/>
+    a          owl:Ontology ;
+    sh:declare [ sh:prefix    "ex" ;
+                 sh:namespace "http://example.org/"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix    "rdf" ;
+                 sh:namespace "http://www.w3.org/1999/02/22-rdf-syntax-ns#"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix    "skos" ;
+                 sh:namespace "http://www.w3.org/2004/02/skos/core#"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix    "xsd" ;
+                 sh:namespace "http://www.w3.org/2001/XMLSchema#"^^xsd:anyURI ] .
+
+# ---------------------------------------------------------------- Inputs ----
+
+omg-schema:LULUCFRunConfigurationSchema
+    a                   mocat:DataSpecification, p-plan:Variable ;
+    dcterms:title       "SELEM run configuration schema"@en ;
+    dcterms:description """Key-value settings of a single run (the .env file): S3 bucket, start and end year,
+and the object paths of the input and output datasets."""@en ;
+    dcterms:hasPart     omg-shacl:LULUCFRunConfigurationShape .
+
+omg-shacl:LULUCFRunConfigurationShape
+    a                   sh:NodeShape ;
+    rdfs:label          "SELEM run configuration"@en ;
+    sh:targetClass      ex:LULUCFRunConfiguration ;
+    sh:property         [ sh:path        ex:bucket ;
+                          sh:name        "bucket"@en ;
+                          sh:description "S3 bucket that holds the input and output datasets."@en ;
+                          sh:datatype    xsd:string ;
+                          sh:minCount    1 ;
+                          sh:maxCount    1 ] ;
+    sh:property         [ sh:path        ex:yearStart ;
+                          sh:name        "year_start"@en ;
+                          sh:description "First year of the calculation."@en ;
+                          sh:datatype    xsd:gYear ;
+                          sh:minCount    1 ;
+                          sh:maxCount    1 ] ;
+    sh:property         [ sh:path        ex:yearEnd ;
+                          sh:name        "year_end"@en ;
+                          sh:description "Last year of the calculation."@en ;
+                          sh:datatype    xsd:gYear ;
+                          sh:minCount    1 ;
+                          sh:maxCount    1 ] ;
+    sh:property         [ sh:path        ex:paramPath ;
+                          sh:name        "param_path"@en ;
+                          sh:datatype    xsd:string ;
+                          sh:minCount    1 ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path        ex:categoryPath ;
+                          sh:name        "category_path"@en ;
+                          sh:datatype    xsd:string ;
+                          sh:minCount    1 ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path        ex:luPath ;
+                          sh:name        "lu_path"@en ;
+                          sh:description "Path prefix of the yearly land use rasters."@en ;
+                          sh:datatype    xsd:string ;
+                          sh:minCount    1 ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path        ex:territoryPath ;
+                          sh:name        "territory_path"@en ;
+                          sh:datatype    xsd:string ;
+                          sh:minCount    1 ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path        ex:lucPath ;   sh:name "luc_path"@en ; sh:datatype xsd:string ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path        ex:crPath ;    sh:name "cr_path"@en ;  sh:datatype xsd:string ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path        ex:eiPath ;    sh:name "ei_path"@en ;  sh:datatype xsd:string ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path        ex:crtPath ;   sh:name "crt_path"@en ; sh:datatype xsd:string ; sh:maxCount 1 ] ;
+    sh:sparql           [ sh:message  "year_end must not be earlier than year_start."@en ;
+                          sh:prefixes <https://data.omgeving.vlaanderen.be/id/shacl/> ;
+                          sh:select   """
+            SELECT $this
+            WHERE {
+                $this ex:yearStart ?start ;
+                      ex:yearEnd   ?end .
+                FILTER (xsd:integer(str(?end)) < xsd:integer(str(?start)))
+            }
+        """ ; ] .
+
+omg-schema:LULUCFLandUseSchema
+    a                   mocat:DataSpecification, p-plan:Variable ;
+    dcterms:title       "LULUCF land use raster schema"@en ;
+    dcterms:description """Yearly land use classification as a GeoTIFF raster. Each cell value is the code
+of a land use category from the land use category codelist."""@en ;
+    dcterms:hasPart     omg-shacl:LandUseRasterShape .
+
+omg-shacl:LandUseRasterShape
+    a                   sh:NodeShape ;
+    rdfs:label          "Land use raster"@en ;
+    sh:targetClass      ex:LandUseRaster ;
+    sh:property         [ sh:path        ex:referenceYear ;
+                          sh:name        "year"@en ;
+                          sh:description "Year of the land use classification."@en ;
+                          sh:datatype    xsd:gYear ;
+                          sh:minCount    1 ;
+                          sh:maxCount    1 ;
+                          sh:message     "A land use raster must have exactly one reference year."@en ; ] ;
+    sh:property         [ sh:path        ex:cellSize ;
+                          sh:name        "cell size"@en ;
+                          sh:description "Raster cell size in metres (10)."@en ;
+                          sh:datatype    xsd:decimal ;
+                          sh:hasValue    10.0 ;
+                          sh:minCount    1 ;
+                          sh:maxCount    1 ] ;
+    sh:property         [ sh:path        ex:crs ;
+                          sh:name        "coordinate reference system"@en ;
+                          sh:nodeKind    sh:IRI ;
+                          sh:minCount    1 ;
+                          sh:maxCount    1 ] ;
+    sh:property         [ sh:path        ex:cellValueCodelist ;
+                          sh:name        "cell value codelist"@en ;
+                          sh:description "Codelist (land use categories) used for the cell values."@en ;
+                          sh:class       skos:ConceptScheme ;
+                          sh:minCount    1 ] .
+
+omg-schema:LULUCFLandUseCategorySchema
+    a                   mocat:DataSpecification, p-plan:Variable ;
+    dcterms:title       "LULUCF land use category codelist schema"@en ;
+    dcterms:description """Codelist of land use categories. Categories are not hard-coded in the model; a category can
+have a parent category (e.g. 51 permeable and 52 non-permeable settlement area under 5 settlement area)."""@en ;
+    dcterms:hasPart     omg-shacl:LandUseCategoryShape .
+
+omg-shacl:LandUseCategoryShape
+    a                   sh:NodeShape ;
+    rdfs:label          "Land use category"@en ;
+    sh:targetClass      ex:LandUseCategory ;
+    sh:property         [ sh:path        skos:notation ;
+                          sh:name        "code"@en ;
+                          sh:datatype    xsd:integer ;
+                          sh:minExclusive 0 ;
+                          sh:minCount    1 ;
+                          sh:maxCount    1 ;
+                          sh:message     "A land use category must have exactly one positive integer code."@en ; ] ;
+    sh:property         [ sh:path        skos:prefLabel ;
+                          sh:name        "label"@en ;
+                          sh:datatype    rdf:langString ;
+                          sh:minCount    1 ] ;
+    sh:property         [ sh:path        skos:broader ;
+                          sh:name        "parent category"@en ;
+                          sh:class       ex:LandUseCategory ;
+                          sh:maxCount    1 ] ;
+    sh:sparql           [ sh:message  "A land use category code must be unique."@en ;
+                          sh:prefixes <https://data.omgeving.vlaanderen.be/id/shacl/> ;
+                          sh:select   """
+            SELECT $this ?code
+            WHERE {
+                $this skos:notation ?code .
+                ?other a ex:LandUseCategory ;
+                       skos:notation ?code .
+                FILTER (?other != $this)
+            }
+        """ ; ] .
+
+omg-schema:LULUCFParameterSchema
+    a                   mocat:DataSpecification, p-plan:Variable ;
+    dcterms:title       "LULUCF parameter schema"@en ;
+    dcterms:description """Parameter values ("kengetallen") per land use category, at raster level where available:
+carbon stocks, C/N ratios and N2O emission factors (emission factor, leaching fraction, emission factor for
+leaching and runoff). Each value has an IPCC tier (tier 2: study / experimental; tier 3: monitoring or
+modelling) and an uncertainty interval."""@en ;
+    dcterms:hasPart     omg-shacl:LULUCFParameterShape .
+
+omg-shacl:LULUCFParameterShape
+    a                   sh:NodeShape ;
+    rdfs:label          "LULUCF parameter value"@en ;
+    sh:targetClass      ex:LULUCFParameter ;
+    sh:property         [ sh:path        ex:landUseCategory ;
+                          sh:name        "land use category"@en ;
+                          sh:class       ex:LandUseCategory ;
+                          sh:minCount    1 ;
+                          sh:maxCount    1 ] ;
+    sh:property         [ sh:path        ex:parameterName ;
+                          sh:name        "parameter"@en ;
+                          sh:description "Name of the parameter, e.g. carbon stock, C/N ratio, N2O emission factor, leaching fraction."@en ;
+                          sh:datatype    xsd:string ;
+                          sh:minCount    1 ;
+                          sh:maxCount    1 ] ;
+    sh:property         [ sh:path        ex:value ;
+                          sh:name        "value"@en ;
+                          sh:datatype    xsd:double ;
+                          sh:minCount    1 ;
+                          sh:maxCount    1 ] ;
+    sh:property         [ sh:path        ex:unit ;
+                          sh:name        "unit"@en ;
+                          sh:datatype    xsd:string ;
+                          sh:maxCount    1 ] ;
+    sh:property         [ sh:path        ex:tier ;
+                          sh:name        "IPCC tier"@en ;
+                          sh:datatype    xsd:integer ;
+                          sh:in          ( 1 2 3 ) ;
+                          sh:maxCount    1 ] ;
+    sh:property         [ sh:path        ex:lowerBound ;
+                          sh:name        "uncertainty interval lower bound"@en ;
+                          sh:datatype    xsd:double ;
+                          sh:maxCount    1 ] ;
+    sh:property         [ sh:path        ex:upperBound ;
+                          sh:name        "uncertainty interval upper bound"@en ;
+                          sh:datatype    xsd:double ;
+                          sh:maxCount    1 ] .
+
+omg-schema:TerritorySchema
+    a                   mocat:DataSpecification, p-plan:Variable ;
+    dcterms:title       "Territory schema"@en ;
+    dcterms:description "Boundary of the reporting territory, used to validate the land use input."@en ;
+    dcterms:hasPart     omg-shacl:TerritoryShape .
+
+omg-shacl:TerritoryShape
+    a                   sh:NodeShape ;
+    rdfs:label          "Territory"@en ;
+    sh:targetClass      ex:Territory ;
+    sh:property         [ sh:path        ex:geom ;
+                          sh:name        "geometry"@en ;
+                          sh:description "Polygon geometry of the territory (WKT, optionally prefixed with a CRS IRI)."@en ;
+                          sh:datatype    geo:wktLiteral ;
+                          sh:pattern     "^\\s*(<[^>]+>\\s*)?(MULTI)?POLYGON" ;
+                          sh:flags       "i" ;
+                          sh:minCount    1 ;
+                          sh:maxCount    1 ] .
+
+omg-schema:LULUCFPolicyScenarioSchema
+    a                   mocat:DataSpecification, p-plan:Variable ;
+    dcterms:title       "LULUCF future policy scenario schema"@en ;
+    dcterms:description """Future policy scenario for projections: WEM (with existing measures), WAM (with additional
+measures) or WOM (without measures), expressed as projected land use per year."""@en ;
+    dcterms:hasPart     omg-shacl:PolicyScenarioShape .
+
+omg-shacl:PolicyScenarioShape
+    a                   sh:NodeShape ;
+    rdfs:label          "Policy scenario"@en ;
+    sh:targetClass      ex:PolicyScenario ;
+    sh:property         [ sh:path        ex:scenarioType ;
+                          sh:name        "scenario type"@en ;
+                          sh:datatype    xsd:string ;
+                          sh:in          ( "WEM" "WAM" "WOM" ) ;
+                          sh:minCount    1 ;
+                          sh:maxCount    1 ;
+                          sh:message     "A policy scenario must be one of WEM, WAM or WOM."@en ; ] ;
+    sh:property         [ sh:path        ex:projectedLandUse ;
+                          sh:name        "projected land use"@en ;
+                          sh:description "Projected land use raster(s) for future years."@en ;
+                          sh:node        omg-shacl:LandUseRasterShape ;
+                          sh:minCount    1 ] .
+
+# --------------------------------------------------------------- Outputs ----
+
+omg-schema:LULUCFLandUseChangeSchema
+    a                   mocat:DataSpecification, p-plan:Variable ;
+    dcterms:title       "LULUCF land use change matrix schema"@en ;
+    dcterms:description """Land use change matrix (10 m x 10 m, reference year 1990) that accounts for intermediate
+transitions, e.g. permanent grassland only after 20 years and young forest becoming forest only after 20 years."""@en ;
+    dcterms:hasPart     omg-shacl:LandUseChangeShape .
+
+omg-shacl:LandUseChangeShape
+    a                   sh:NodeShape ;
+    rdfs:label          "Land use change"@en ;
+    sh:targetClass      ex:LandUseChange ;
+    sh:property         [ sh:path ex:year ;            sh:name "year"@en ;            sh:datatype xsd:gYear ;  sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path ex:fromCategory ;    sh:name "from category"@en ;   sh:class ex:LandUseCategory ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path ex:toCategory ;      sh:name "to category"@en ;     sh:class ex:LandUseCategory ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path ex:cellCount ;       sh:name "number of cells"@en ; sh:datatype xsd:integer ; sh:minInclusive 0 ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+omg-schema:LULUCFCarbonReservoirSchema
+    a                   mocat:DataSpecification, p-plan:Variable ;
+    dcterms:title       "LULUCF carbon reservoir schema"@en ;
+    dcterms:description "Carbon stock per land use category, carbon pool and year."@en ;
+    dcterms:hasPart     omg-shacl:CarbonReservoirShape .
+
+omg-shacl:CarbonReservoirShape
+    a                   sh:NodeShape ;
+    rdfs:label          "Carbon reservoir"@en ;
+    sh:targetClass      ex:CarbonReservoir ;
+    sh:property         [ sh:path ex:year ;            sh:name "year"@en ;            sh:datatype xsd:gYear ;  sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path ex:landUseCategory ; sh:name "land use category"@en ; sh:class ex:LandUseCategory ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path ex:carbonPool ;      sh:name "carbon pool"@en ;     sh:datatype xsd:string ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path ex:carbonStock ;     sh:name "carbon stock"@en ;
+                          sh:description "Carbon stock in tonnes C."@en ;
+                          sh:datatype xsd:double ; sh:minInclusive 0 ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+omg-schema:LULUCFDeltaCarbonSchema
+    a                   mocat:DataSpecification, p-plan:Variable ;
+    dcterms:title       "LULUCF delta carbon schema"@en ;
+    dcterms:description "Change in carbon stock per land use transition and year."@en ;
+    dcterms:hasPart     omg-shacl:DeltaCarbonShape .
+
+omg-shacl:DeltaCarbonShape
+    a                   sh:NodeShape ;
+    rdfs:label          "Delta carbon"@en ;
+    sh:targetClass      ex:DeltaCarbon ;
+    sh:property         [ sh:path ex:year ;            sh:name "year"@en ;            sh:datatype xsd:gYear ;  sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path ex:fromCategory ;    sh:name "from category"@en ;   sh:class ex:LandUseCategory ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path ex:toCategory ;      sh:name "to category"@en ;     sh:class ex:LandUseCategory ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path ex:deltaCarbon ;     sh:name "delta carbon"@en ;
+                          sh:description "Change in carbon stock in tonnes C (negative = loss)."@en ;
+                          sh:datatype xsd:double ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+omg-schema:LULUCFEmissionInventorySchema
+    a                   mocat:DataSpecification, p-plan:Variable ;
+    dcterms:title       "LULUCF emission inventory schema"@en ;
+    dcterms:description "GHG emissions (positive) and removals (negative) per land use category, gas and year, aggregated over all tiles."@en ;
+    dcterms:hasPart     omg-shacl:EmissionInventoryShape .
+
+omg-shacl:EmissionInventoryShape
+    a                   sh:NodeShape ;
+    rdfs:label          "Emission inventory record"@en ;
+    sh:targetClass      ex:EmissionInventoryRecord ;
+    sh:property         [ sh:path ex:year ;            sh:name "year"@en ;            sh:datatype xsd:gYear ;  sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path ex:landUseCategory ; sh:name "land use category"@en ; sh:class ex:LandUseCategory ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path ex:gas ;             sh:name "greenhouse gas"@en ;
+                          sh:datatype xsd:string ; sh:in ( "CO2" "N2O" "CH4" ) ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path ex:emission ;        sh:name "emission"@en ;
+                          sh:description "Emission (positive) or removal (negative) in tonnes CO2-equivalent."@en ;
+                          sh:datatype xsd:double ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+omg-schema:LULUCFCRTSchema
+    a                   mocat:DataSpecification, p-plan:Variable ;
+    dcterms:title       "LULUCF Common Reporting Tables (CRT) schema"@en ;
+    dcterms:description "Emissions and removals aggregated to the UNFCCC Common Reporting Tables (CRT) categories for sector 4 (LULUCF)."@en ;
+    dcterms:hasPart     omg-shacl:CRTRecordShape .
+
+omg-shacl:CRTRecordShape
+    a                   sh:NodeShape ;
+    rdfs:label          "CRT record"@en ;
+    sh:targetClass      ex:CRTRecord ;
+    sh:property         [ sh:path ex:year ;            sh:name "year"@en ;            sh:datatype xsd:gYear ;  sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path ex:crtCategory ;     sh:name "CRT category"@en ;
+                          sh:description "CRT category code, e.g. 4.A Forest land, 4.B Cropland."@en ;
+                          sh:datatype xsd:string ; sh:pattern "^4\\." ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path ex:gas ;             sh:name "greenhouse gas"@en ;  sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path ex:emission ;        sh:name "emission"@en ;        sh:datatype xsd:double ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+
+# =============================================================================
+# EXECUTION LAYER - Agent (software release)
+# =============================================================================
+
+omg-agent:selem-lulucf
+    a                        mocat:Agent, prov:SoftwareAgent, spdx-sw:Package ;
+    foaf:name                "SELEM - LULUCF (Python module lulucf)"@en ;
+    spdx-sw:packageVersion   "0.0.9.dev" ;
+    spdx-sw:packageUrl       "pkg:github/milieuinfo/selem-lulucf@0.0.9.dev"^^xsd:anyURI ;
+    spdx-sw:downloadLocation <https://github.com/milieuinfo/selem-lulucf/releases> ;
+    spdx-sw:homePage         <https://github.com/milieuinfo/selem-lulucf> ;
+    spdx-sw:primaryPurpose   spdx-purpose:application .
+
+
+# =============================================================================
+# EXECUTION LAYER - Simulation run (reporting round 2027, 1970-2025)
+# =============================================================================
+
+omg-simulationrun:selem-lulucf-r2027
+    a                        mocat:SimulationRun, prov:Activity ;
+    dcterms:title            "SELEM - LULUCF run, reporting round 2027 (1970-2025)"@en ;
+    dcterms:description      "Calculation of LULUCF emissions and removals for the Flemish Region, years 1970-2025, for reporting round 2027."@en ;
+    p-plan:correspondsToStep omg-simulationmodel:selem-lulucf ;
+    sosa:usedProcedure       omg-simulationmodel:selem-lulucf ;
+    prov:wasAssociatedWith   omg-agent:selem-lulucf ;
+    # prov:startedAtTime / prov:endedAtTime : TODO - add the actual run times
+    prov:used                omg-dataset:lulucf-run-r2027-configuration ,
+                             omg-dataset:lulucf-lu-r2027 ,
+                             omg-dataset:lulucf-landuse-category ,
+                             omg-dataset:lulucf-parameter-r2027 ,
+                             omg-dataset:flemish-region-territory ;
+    prov:generated           omg-dataset:lulucf-luc-r2027 ,
+                             omg-dataset:lulucf-cr-r2027 ,
+                             omg-dataset:lulucf-ei-r2027 ,
+                             omg-dataset:lulucf-crt-r2027 .
+
+
+# =============================================================================
+# DATA LAYER - Input datasets
+# Object store: s3.omgeving.vlaanderen.be, bucket "mercatornet" (path-style access)
+# =============================================================================
+
+omg-dataset:lulucf-run-r2027-configuration
+    a                             dcat:Dataset ;
+    dcterms:title                 "SELEM - LULUCF run configuration, reporting round 2027"@en ;
+    dcterms:description           "bucket=mercatornet; year_start=1970; year_end=2025; input and output paths of reporting round 2027."@en ;
+    dcterms:publisher             ex:OMG ;
+    mocat:conformsToSpecification omg-schema:LULUCFRunConfigurationSchema ;
+    p-plan:correspondsToVariable  omg-schema:LULUCFRunConfigurationSchema .
+
+omg-dataset:lulucf-lu-r2027
+    a                             dcat:Dataset ;
+    dcterms:title                 "LULUCF land use, reporting round 2027"@en ;
+    dcterms:description           "Yearly land use classification of Flanders (geographically explicit, IPCC approach 3), produced by VITO."@en ;
+    dcat:keyword                  "land use"@en, "raster"@en ;
+    dcat:theme                    <http://publications.europa.eu/resource/authority/data-theme/AGRI> ;
+    dcterms:creator               ex:VITO ;
+    dcterms:publisher             ex:OMG ;
+    dcat:spatialResolutionInMeters "10"^^xsd:decimal ;
+    dcat:distribution             omg-distribution:lulucf-lu-r2027-geotiff ;
+    mocat:conformsToSpecification omg-schema:LULUCFLandUseSchema ;
+    p-plan:correspondsToVariable  omg-schema:LULUCFLandUseSchema .
+
+omg-dataset:lulucf-landuse-category
+    a                             dcat:Dataset ;
+    dcterms:title                 "LULUCF land use categories"@en ;
+    dcterms:description           "Codelist of land use categories (see omg-concept:scheme)."@en ;
+    dcterms:publisher             ex:OMG ;
+    dcat:distribution             omg-distribution:lulucf-landuse-category-parquet ;
+    mocat:conformsToSpecification omg-schema:LULUCFLandUseCategorySchema ;
+    p-plan:correspondsToVariable  omg-schema:LULUCFLandUseCategorySchema .
+
+omg-dataset:lulucf-parameter-r2027
+    a                             dcat:Dataset ;
+    dcterms:title                 "LULUCF parameters (kengetallen), reporting round 2027"@en ;
+    dcterms:publisher             ex:OMG ;
+    dcat:distribution             omg-distribution:lulucf-parameter-r2027-parquet ;
+    mocat:conformsToSpecification omg-schema:LULUCFParameterSchema ;
+    p-plan:correspondsToVariable  omg-schema:LULUCFParameterSchema .
+
+omg-dataset:flemish-region-territory
+    a                             dcat:Dataset ;
+    dcterms:title                 "Territory of the Flemish Region"@en ;
+    dcterms:publisher             ex:OMG ;
+    dcat:distribution             omg-distribution:flemish-region-territory-parquet ;
+    mocat:conformsToSpecification omg-schema:TerritorySchema ;
+    p-plan:correspondsToVariable  omg-schema:TerritorySchema .
+
+
+# =============================================================================
+# DATA LAYER - Output datasets
+# =============================================================================
+
+omg-dataset:lulucf-luc-r2027
+    a                             dcat:Dataset ;
+    dcterms:title                 "LULUCF land use change matrix, reporting round 2027"@en ;
+    dcterms:publisher             ex:OMG ;
+    dcat:distribution             omg-distribution:lulucf-luc-r2027-parquet ;
+    mocat:conformsToSpecification omg-schema:LULUCFLandUseChangeSchema ;
+    p-plan:correspondsToVariable  omg-schema:LULUCFLandUseChangeSchema ;
+    prov:wasGeneratedBy           omg-simulationrun:selem-lulucf-r2027 ;
+    prov:wasDerivedFrom           omg-dataset:lulucf-lu-r2027 .
+
+omg-dataset:lulucf-cr-r2027
+    a                             dcat:Dataset ;
+    dcterms:title                 "LULUCF carbon reservoir, reporting round 2027"@en ;
+    dcterms:publisher             ex:OMG ;
+    dcat:distribution             omg-distribution:lulucf-cr-r2027-parquet ;
+    mocat:conformsToSpecification omg-schema:LULUCFCarbonReservoirSchema ;
+    p-plan:correspondsToVariable  omg-schema:LULUCFCarbonReservoirSchema ;
+    prov:wasGeneratedBy           omg-simulationrun:selem-lulucf-r2027 .
+
+omg-dataset:lulucf-ei-r2027
+    a                             dcat:Dataset ;
+    dcterms:title                 "LULUCF emission inventory, reporting round 2027"@en ;
+    dcterms:publisher             ex:OMG ;
+    dcat:distribution             omg-distribution:lulucf-ei-r2027-parquet ;
+    mocat:conformsToSpecification omg-schema:LULUCFEmissionInventorySchema ;
+    p-plan:correspondsToVariable  omg-schema:LULUCFEmissionInventorySchema ;
+    prov:wasGeneratedBy           omg-simulationrun:selem-lulucf-r2027 .
+
+omg-dataset:lulucf-crt-r2027
+    a                             dcat:Dataset ;
+    dcterms:title                 "LULUCF Common Reporting Tables (CRT), reporting round 2027"@en ;
+    dcterms:publisher             ex:OMG ;
+    dcat:distribution             omg-distribution:lulucf-crt-r2027-parquet ;
+    mocat:conformsToSpecification omg-schema:LULUCFCRTSchema ;
+    p-plan:correspondsToVariable  omg-schema:LULUCFCRTSchema ;
+    prov:wasGeneratedBy           omg-simulationrun:selem-lulucf-r2027 ;
+    prov:wasDerivedFrom           omg-dataset:lulucf-ei-r2027 .
+
+
+# =============================================================================
+# DATA LAYER - Distributions (S3 object store)
+# =============================================================================
+
+omg-distribution:lulucf-lu-r2027-geotiff
+    a                dcat:Distribution ;
+    dcterms:title    "LULUCF land use r2027 - GeoTIFF (one file per year)"@en ;
+    dcterms:format   <http://publications.europa.eu/resource/authority/file-type/TIFF> ;
+    dcat:accessURL   <https://s3.omgeving.vlaanderen.be/mercatornet/processed/lulucf_lu_r2027/> .
+
+omg-distribution:lulucf-landuse-category-parquet
+    a                dcat:Distribution ;
+    dcterms:title    "LULUCF land use categories - Parquet"@en ;
+    dcterms:format   <http://publications.europa.eu/resource/authority/file-type/PARQUET> ;
+    dcat:accessURL   <https://s3.omgeving.vlaanderen.be/mercatornet/processed/lulucf_landgebruikscategorie/> ;
+    dcat:downloadURL <https://s3.omgeving.vlaanderen.be/mercatornet/processed/lulucf_landgebruikscategorie/lulucf_landgebruikscategorie.parquet> .
+
+omg-distribution:lulucf-parameter-r2027-parquet
+    a                dcat:Distribution ;
+    dcterms:title    "LULUCF parameters r2027 - Parquet"@en ;
+    dcterms:format   <http://publications.europa.eu/resource/authority/file-type/PARQUET> ;
+    dcat:accessURL   <https://s3.omgeving.vlaanderen.be/mercatornet/processed/lulucf_kengetal_r2027/> ;
+    dcat:downloadURL <https://s3.omgeving.vlaanderen.be/mercatornet/processed/lulucf_kengetal_r2027/lulucf_kengetal_r2027.parquet> .
+
+omg-distribution:flemish-region-territory-parquet
+    a                dcat:Distribution ;
+    dcterms:title    "Territory of the Flemish Region - GeoParquet"@en ;
+    dcterms:format   <http://publications.europa.eu/resource/authority/file-type/PARQUET> ;
+    dcat:accessURL   <https://s3.omgeving.vlaanderen.be/mercatornet/processed/au_gew_vlaa/> ;
+    dcat:downloadURL <https://s3.omgeving.vlaanderen.be/mercatornet/processed/au_gew_vlaa/au_gew_vlaa.parquet> .
+
+omg-distribution:lulucf-luc-r2027-parquet
+    a                dcat:Distribution ;
+    dcterms:title    "LULUCF land use change r2027 - Parquet"@en ;
+    dcterms:format   <http://publications.europa.eu/resource/authority/file-type/PARQUET> ;
+    dcat:accessURL   <https://s3.omgeving.vlaanderen.be/mercatornet/processed/lulucf_luc_r2027/> .
+
+omg-distribution:lulucf-cr-r2027-parquet
+    a                dcat:Distribution ;
+    dcterms:title    "LULUCF carbon reservoir r2027 - Parquet"@en ;
+    dcterms:format   <http://publications.europa.eu/resource/authority/file-type/PARQUET> ;
+    dcat:accessURL   <https://s3.omgeving.vlaanderen.be/mercatornet/processed/lulucf_cr_r2027/> .
+
+omg-distribution:lulucf-ei-r2027-parquet
+    a                dcat:Distribution ;
+    dcterms:title    "LULUCF emission inventory r2027 - Parquet"@en ;
+    dcterms:format   <http://publications.europa.eu/resource/authority/file-type/PARQUET> ;
+    dcat:accessURL   <https://s3.omgeving.vlaanderen.be/mercatornet/processed/lulucf_ei_r2027/> .
+
+omg-distribution:lulucf-crt-r2027-parquet
+    a                dcat:Distribution ;
+    dcterms:title    "LULUCF CRT r2027 - Parquet"@en ;
+    dcterms:format   <http://publications.europa.eu/resource/authority/file-type/PARQUET> ;
+    dcat:accessURL   <https://s3.omgeving.vlaanderen.be/mercatornet/processed/lulucf_crt_r2027/> .
+
+
+# =============================================================================
+# Land use category codelist (content of omg-dataset:lulucf-landuse-category)
+# =============================================================================
+
+omg-concept:scheme
+    a               skos:ConceptScheme ;
+    skos:prefLabel  "LULUCF land use categories"@en ;
+    skos:hasTopConcept omg-concept:1, omg-concept:2, omg-concept:3, omg-concept:4,
+                       omg-concept:5, omg-concept:6, omg-concept:31 .
+
+omg-concept:1  a skos:Concept, ex:LandUseCategory ; skos:inScheme omg-concept:scheme ; skos:notation 1  ; skos:prefLabel "forest"@en .
+omg-concept:2  a skos:Concept, ex:LandUseCategory ; skos:inScheme omg-concept:scheme ; skos:notation 2  ; skos:prefLabel "cropland"@en .
+omg-concept:3  a skos:Concept, ex:LandUseCategory ; skos:inScheme omg-concept:scheme ; skos:notation 3  ; skos:prefLabel "grassland"@en .
+omg-concept:31 a skos:Concept, ex:LandUseCategory ; skos:inScheme omg-concept:scheme ; skos:notation 31 ; skos:prefLabel "trees outside forest"@en .
+omg-concept:4  a skos:Concept, ex:LandUseCategory ; skos:inScheme omg-concept:scheme ; skos:notation 4  ; skos:prefLabel "wetland"@en .
+omg-concept:5  a skos:Concept, ex:LandUseCategory ; skos:inScheme omg-concept:scheme ; skos:notation 5  ; skos:prefLabel "settlement area"@en .
+omg-concept:51 a skos:Concept, ex:LandUseCategory ; skos:inScheme omg-concept:scheme ; skos:notation 51 ; skos:prefLabel "settlement area - permeable"@en ; skos:broader omg-concept:5 .
+omg-concept:52 a skos:Concept, ex:LandUseCategory ; skos:inScheme omg-concept:scheme ; skos:notation 52 ; skos:prefLabel "settlement area - non-permeable"@en ; skos:broader omg-concept:5 .
+omg-concept:6  a skos:Concept, ex:LandUseCategory ; skos:inScheme omg-concept:scheme ; skos:notation 6  ; skos:prefLabel "other land"@en .
