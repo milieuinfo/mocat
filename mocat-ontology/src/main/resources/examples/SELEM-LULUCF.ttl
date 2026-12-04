@@ -55,7 +55,7 @@ ex:VITO
 # Catalog
 # =============================================================================
 
-omg-catalog:OpenDataCatalogue
+omg-catalog:DataAndSimulationModelCatalogue
     a              dcat:Catalog ;
     dcterms:title  "Catalogue of Simulation Models"@en ;
     dcterms:publisher ex:OMG ;
