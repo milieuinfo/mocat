@@ -1,1 +1,9 @@
 .env
+# IDE
+.idea/
+
+# Local tools (ld-mcp-vocab.jar): not under version control
+tools/
+
+# Claude Code: local settings
+.claude/settings.local.json

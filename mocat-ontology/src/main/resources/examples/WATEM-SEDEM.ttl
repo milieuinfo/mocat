@@ -58,7 +58,7 @@
 @prefix spdx-sw:             <https://spdx.org/rdf/3.0.1/terms/Software/> .
 @prefix spdx-purpose:        <https://spdx.org/rdf/3.0.1/terms/Software/SoftwarePurpose/> .
 @prefix xsd:                 <http://www.w3.org/2001/XMLSchema#> .
-@prefix ex:                  <http://example.org/> .
+@prefix ex:                  <https://example.org/> .
 @prefix owl:                 <http://www.w3.org/2002/07/owl#> .
 
 
@@ -167,7 +167,7 @@ omg-catalog:DataAndSimulationModelCatalogue
 # ── PLAN LAYER ────────────────────────────────────────────────────────────────
 
 omg-simulationmodel:watem-sedem
-    a                   prov:Plan ;
+    a                   mocat:SimulationModel, prov:Plan, p-plan:Step, sosa:Procedure ;
     dcterms:title       "Water and Tillage Erosion Model / Sediment Delivery Model (WaTEM/SEDEM)"@en ;
     dcterms:alternative "WaTEM/SEDEM"@en ;
     dcterms:description """WaTEM/SEDEM is a spatially distributed soil erosion and sediment delivery model for use at catchment scale.
@@ -226,7 +226,7 @@ The model is written in Free Pascal and runs as a command-line executable (watem
 <https://data.omgeving.vlaanderen.be/id/shacl/>
     a          owl:Ontology ;
     sh:declare [ sh:prefix    "ex" ;
-                 sh:namespace "http://example.org/"^^xsd:anyURI ] ;
+                 sh:namespace "https://example.org/"^^xsd:anyURI ] ;
     sh:declare [ sh:prefix    "rdf" ;
                  sh:namespace "http://www.w3.org/1999/02/22-rdf-syntax-ns#"^^xsd:anyURI ] .
 
@@ -234,93 +234,93 @@ The model is written in Free Pascal and runs as a command-line executable (watem
 # ── DataSpecifications (p-plan:Variable) — inputs ────────────────────────────
 
 omg-schema:WatemSedemRunConfigurationSchema
-    a                   p-plan:Variable ;
+    a                   mocat:DataSpecification, p-plan:Variable ;
     dcterms:title       "WaTEM/SEDEM run configuration (ini file) schema"@en ;
     dcterms:description """The ini file of a WaTEM/SEDEM run, with sections [Working directories], [Files], [Options], [Output], [Extensions],
 [Parameters], [Parameters extensions], [Buffer X] and [Forced Routing X]. The shape covers the model options and parameters used in
 this example; property names (sh:name) correspond to the ini keys."""@en ;
-    dcterms:hasPart     omg-shacl:WatemSedemRunConfigurationShape, omg-shacl:BufferParameterShape .
+    sh:node             omg-shacl:WatemSedemRunConfigurationShape, omg-shacl:BufferParameterShape .
 
 omg-schema:DigitalTerrainModelSchema
-    a                   p-plan:Variable ;
+    a                   mocat:DataSpecification, p-plan:Variable ;
     dcterms:title       "Digital terrain model (DTM) schema"@en ;
     dcterms:description """Elevation raster ('DTM filename', Idrisi float32, metres). No-data values are not handled: the model domain and at
 least two cells around it must have valid elevations. All input rasters must share the same number of columns, rows and cell size."""@en ;
-    dcterms:hasPart     omg-shacl:RasterGridShape, omg-shacl:GridCellShape, omg-shacl:DigitalTerrainModelShape .
+    sh:node             omg-shacl:RasterGridShape, omg-shacl:GridCellShape, omg-shacl:DigitalTerrainModelShape .
 
 omg-schema:LandCoverParcelSchema
-    a                   p-plan:Variable ;
+    a                   mocat:DataSpecification, p-plan:Variable ;
     dcterms:title       "Land cover / parcel map schema"@en ;
     dcterms:description """Land cover and parcel raster ('Parcel filename', Idrisi integer). Cell values > 0 are agricultural parcel identifiers
 (unique per field), 0 is outside the model domain and negative values are land cover codes: -1 river, -2 infrastructure, -3 forest,
 -4 pasture, -5 open water, -6 grass strip."""@en ;
-    dcterms:hasPart     omg-shacl:RasterGridShape, omg-shacl:GridCellShape, omg-shacl:LandCoverParcelShape .
+    sh:node             omg-shacl:RasterGridShape, omg-shacl:GridCellShape, omg-shacl:LandCoverParcelShape .
 
 omg-schema:KFactorSchema
-    a                   p-plan:Variable ;
+    a                   mocat:DataSpecification, p-plan:Variable ;
     dcterms:title       "RUSLE soil erodibility (K factor) schema"@en ;
     dcterms:description "Soil erodibility raster ('K factor filename', Idrisi integer16), in kg.h.MJ-1.mm-1."@en ;
-    dcterms:hasPart     omg-shacl:RasterGridShape, omg-shacl:GridCellShape, omg-shacl:KFactorShape .
+    sh:node             omg-shacl:RasterGridShape, omg-shacl:GridCellShape, omg-shacl:KFactorShape .
 
 omg-schema:CFactorSchema
-    a                   p-plan:Variable ;
+    a                   mocat:DataSpecification, p-plan:Variable ;
     dcterms:title       "RUSLE cover management (C factor) schema"@en ;
     dcterms:description "Cover management raster ('C factor map filename', Idrisi float32), dimensionless, 0-1; 0 outside the model domain."@en ;
-    dcterms:hasPart     omg-shacl:RasterGridShape, omg-shacl:GridCellShape, omg-shacl:CFactorShape .
+    sh:node             omg-shacl:RasterGridShape, omg-shacl:GridCellShape, omg-shacl:CFactorShape .
 
 omg-schema:PFactorSchema
-    a                   p-plan:Variable ;
+    a                   mocat:DataSpecification, p-plan:Variable ;
     dcterms:title       "RUSLE support practice (P factor) schema"@en ;
     dcterms:description "Support practice raster ('P factor map filename', Idrisi float32), dimensionless, 0-1."@en ;
-    dcterms:hasPart     omg-shacl:RasterGridShape, omg-shacl:GridCellShape, omg-shacl:PFactorShape .
+    sh:node             omg-shacl:RasterGridShape, omg-shacl:GridCellShape, omg-shacl:PFactorShape .
 
 omg-schema:RiverNetworkSchema
-    a                   p-plan:Variable ;
+    a                   mocat:DataSpecification, p-plan:Variable ;
     dcterms:title       "River network schema"@en ;
     dcterms:description """River network inputs used by the extensions 'Output per river segment' and 'River Routing':
 the river segment raster ('River segment filename', unique segment id on river cells, 0 elsewhere), the table of adjacent segments
 ('adjectant segments': from, to) and the table of upstream segments ('upstream segments': edge, upstream edge, proportion)."""@en ;
-    dcterms:hasPart     omg-shacl:RasterGridShape, omg-shacl:GridCellShape, omg-shacl:RiverSegmentRasterShape,
+    sh:node             omg-shacl:RasterGridShape, omg-shacl:GridCellShape, omg-shacl:RiverSegmentRasterShape,
                         omg-shacl:AdjacentSegmentShape, omg-shacl:UpstreamSegmentShape .
 
 omg-schema:BufferSchema
-    a                   p-plan:Variable ;
+    a                   mocat:DataSpecification, p-plan:Variable ;
     dcterms:title       "Buffer basin map schema"@en ;
     dcterms:description """Buffer basin raster used by the extension 'Include buffers' ('Buffer map filename', Idrisi integer16):
 the outlet cell of a buffer has the buffer id, the other cells of the buffer have 16384 + buffer id, all other cells 0.
 The buffer parameters ([Buffer X] sections) are part of the run configuration."""@en ;
-    dcterms:hasPart     omg-shacl:RasterGridShape, omg-shacl:GridCellShape, omg-shacl:BufferRasterShape .
+    sh:node             omg-shacl:RasterGridShape, omg-shacl:GridCellShape, omg-shacl:BufferRasterShape .
 
 
 # ── DataSpecifications (p-plan:Variable) — outputs ───────────────────────────
 
 omg-schema:TotalSedimentSchema
-    a                   p-plan:Variable ;
+    a                   mocat:DataSpecification, p-plan:Variable ;
     dcterms:title       "Total sediment schema"@en ;
     dcterms:description """Sediment budget of a run ('Total Sediment.txt'), in kg: total erosion, total deposition, sediment leaving the
 catchment via the river, not via the river, trapped in buffers and entering the sewer system, followed by the sediment per outlet."""@en ;
-    dcterms:hasPart     omg-shacl:TotalSedimentShape, omg-shacl:OutletSedimentShape .
+    sh:node             omg-shacl:TotalSedimentShape, omg-shacl:OutletSedimentShape .
 
 omg-schema:SedimentPerRiverSegmentSchema
-    a                   p-plan:Variable ;
+    a                   mocat:DataSpecification, p-plan:Variable ;
     dcterms:title       "Sediment per river segment schema"@en ;
     dcterms:description """Sediment entering each river segment ('Total Sediment segments.txt') and the cumulative sediment load including
 all upstream segments ('Cumulative sediment segments.txt'), in kg. Produced by the extension 'Output per river segment'."""@en ;
-    dcterms:hasPart     omg-shacl:SegmentSedimentShape .
+    sh:node             omg-shacl:SegmentSedimentShape .
 
 omg-schema:WaterErosionSchema
-    a                   p-plan:Variable ;
+    a                   mocat:DataSpecification, p-plan:Variable ;
     dcterms:title       "Net water erosion raster schema"@en ;
     dcterms:description """Net water erosion and deposition per raster cell ('WATEREROS (kg per gridcel).rst'), in kg per cell:
 negative values are erosion, positive values are deposition."""@en ;
-    dcterms:hasPart     omg-shacl:RasterGridShape, omg-shacl:GridCellShape, omg-shacl:WaterErosionRasterShape .
+    sh:node             omg-shacl:RasterGridShape, omg-shacl:GridCellShape, omg-shacl:WaterErosionRasterShape .
 
 omg-schema:RUSLESchema
-    a                   p-plan:Variable ;
+    a                   mocat:DataSpecification, p-plan:Variable ;
     dcterms:title       "RUSLE potential soil loss raster schema"@en ;
     dcterms:description """Potential (gross) soil loss per raster cell according to RUSLE ('RUSLE.rst', option 'write RUSLE'),
 before sediment routing and deposition."""@en ;
-    dcterms:hasPart     omg-shacl:RasterGridShape, omg-shacl:GridCellShape, omg-shacl:RUSLERasterShape .
+    sh:node             omg-shacl:RasterGridShape, omg-shacl:GridCellShape, omg-shacl:RUSLERasterShape .
 
 
 # ── NodeShapes: run configuration ─────────────────────────────────────────────
@@ -1006,12 +1006,12 @@ omg-shacl:RUSLERasterShape
 # ── DataSpecifications and NodeShapes added for the Flanders application ─────
 
 omg-schema:KtcSchema
-    a                   p-plan:Variable ;
+    a                   mocat:DataSpecification, p-plan:Variable ;
     dcterms:title       "Transport capacity coefficient (ktc) map schema"@en ;
     dcterms:description """Transport capacity coefficient raster ('ktc map filename', Idrisi float32, metres). Required when
 'Create ktc map' is 0 and 'Calibrate' is 0. pywatemsedem derives it from the C factor map: ktc high where C > ktc limit,
 ktc low elsewhere, 9999 on river and open water cells."""@en ;
-    dcterms:hasPart     omg-shacl:RasterGridShape, omg-shacl:GridCellShape, omg-shacl:KtcRasterShape .
+    sh:node             omg-shacl:RasterGridShape, omg-shacl:GridCellShape, omg-shacl:KtcRasterShape .
 
 omg-shacl:KtcRasterShape
     a                   sh:NodeShape ;
@@ -1031,13 +1031,13 @@ omg-shacl:KtcRasterShape
                                                       sh:maxCount     1 ] ] ] .
 
 omg-schema:SewerSchema
-    a                   p-plan:Variable ;
+    a                   mocat:DataSpecification, p-plan:Variable ;
     dcterms:title       "Sewer and ditch inlet (endpoint) map schema"@en ;
     dcterms:description """Raster used by the extension 'Include sewers' ('Sewer map filename', Idrisi float32): the fraction (0-1) of the
 outgoing sediment of a cell that enters a sewer or ditch; 0 where there is no inlet. In Flanders the endpoints are the AWIS sewers
 and the GRB and Fluvius ditches, with the 'Endpoint Efficiency' (default 0.75) as fraction. A companion raster holds the endpoint
 type (1 sewer, 2 ditch), used in post-processing to split the sediment load."""@en ;
-    dcterms:hasPart     omg-shacl:RasterGridShape, omg-shacl:GridCellShape, omg-shacl:SewerRasterShape .
+    sh:node             omg-shacl:RasterGridShape, omg-shacl:GridCellShape, omg-shacl:SewerRasterShape .
 
 omg-shacl:SewerRasterShape
     a                   sh:NodeShape ;
@@ -1065,11 +1065,11 @@ omg-shacl:SewerRasterShape
                                                       sh:maxCount     1 ] ] ] .
 
 omg-schema:SedimentFluxSchema
-    a                   p-plan:Variable ;
+    a                   mocat:DataSpecification, p-plan:Variable ;
     dcterms:title       "Sediment flux rasters schema"@en ;
     dcterms:description """Sediment entering each cell ('SediIn_kg.rst'), leaving each cell ('SediOut_kg.rst') and exported from each cell to
 the river ('SediExport_kg.rst'), in kg per cell. Produced with the option 'write sediment export'."""@en ;
-    dcterms:hasPart     omg-shacl:RasterGridShape, omg-shacl:GridCellShape, omg-shacl:SedimentFluxRasterShape .
+    sh:node             omg-shacl:RasterGridShape, omg-shacl:GridCellShape, omg-shacl:SedimentFluxRasterShape .
 
 omg-shacl:SedimentFluxRasterShape
     a                   sh:NodeShape ;
@@ -1085,10 +1085,10 @@ omg-shacl:SedimentFluxRasterShape
                                         sh:property [ sh:path ex:sediExport ; sh:name "SediExport"@en ; sh:description "Sediment delivered to the river in kg."@en ; sh:datatype xsd:double ; sh:minInclusive 0 ; sh:maxCount 1 ] ] ] .
 
 omg-schema:SewerInSchema
-    a                   p-plan:Variable ;
+    a                   mocat:DataSpecification, p-plan:Variable ;
     dcterms:title       "Sediment entering sewers and ditches schema"@en ;
     dcterms:description "Sediment entering the sewer or ditch at each endpoint cell ('sewer_in.rst'), in kg. Produced by the extension 'Include sewers'."@en ;
-    dcterms:hasPart     omg-shacl:RasterGridShape, omg-shacl:GridCellShape, omg-shacl:SewerInRasterShape .
+    sh:node             omg-shacl:RasterGridShape, omg-shacl:GridCellShape, omg-shacl:SewerInRasterShape .
 
 omg-shacl:SewerInRasterShape
     a                   sh:NodeShape ;
@@ -1114,13 +1114,13 @@ omg-shacl:SewerInRasterShape
 # init_catchment and init_scenario), which produces the WaTEM/SEDEM inputs.
 
 omg-schema:FlandersScenarioSchema
-    a                   p-plan:Variable ;
+    a                   mocat:DataSpecification, p-plan:Variable ;
     dcterms:title       "pywatemsedemvlaanderen scenario schema"@en ;
     dcterms:description """Definition of a Flanders scenario: catchment, simulation year and resolution, the [Flanders] options of the
 default ini file (C factor model, removal of crop information, grass strips, source-oriented measures, endpoint efficiency),
 the erosion control measure packages taken from the Flanders data set, and optional extra erosion control measures
 (buffers, grass strips, source-oriented crop measures) given as polygon vector files."""@en ;
-    dcterms:hasPart     omg-shacl:FlandersScenarioShape, omg-shacl:ErosionControlMeasureShape .
+    sh:node             omg-shacl:FlandersScenarioShape, omg-shacl:ErosionControlMeasureShape .
 
 omg-shacl:FlandersScenarioShape
     a                   sh:NodeShape ;
@@ -1360,11 +1360,12 @@ and records the source datasets used in input_data_set_EN.csv."""@en ;
 
 # 2. WaTEM/SEDEM run (scenario.run_model(watemsedem_binary)).
 omg-simulationrun:molenbeek-2018-s1
-    a                        prov:Activity ;
+    a                        mocat:SimulationRun, prov:Activity ;
     dcterms:title            "WaTEM/SEDEM run — Molenbeek 2018, scenario 1"@en ;
     dcterms:description      "WaTEM/SEDEM simulation of soil erosion and sediment delivery to the river, sewers and ditches in the Molenbeek catchment for the land use of 2018, standard Flanders scenario 1."@en ;
     p-plan:correspondsToStep omg-simulationmodel:watem-sedem ;
     sosa:usedProcedure       omg-simulationmodel:watem-sedem ;
+    sosa:hasFeatureOfInterest ex:MolenbeekCatchment ;
     prov:wasAssociatedWith   omg-agent:watem-sedem-5-0-3 ;
     prov:wasInformedBy       omg-simulationrun:molenbeek-2018-s1-preprocessing ;
     prov:startedAtTime       "2026-12-01T09:07:00Z"^^xsd:dateTime ;
@@ -1385,6 +1386,13 @@ omg-simulationrun:molenbeek-2018-s1
                              omg-dataset:molenbeek-2018-s1-rusle ,
                              omg-dataset:molenbeek-2018-s1-sediment-flux ,
                              omg-dataset:molenbeek-2018-s1-sewer-in .
+
+# What the run is about (sosa:hasFeatureOfInterest): the catchment whose erosion and
+# sediment delivery are simulated.
+ex:MolenbeekCatchment
+    a              sosa:FeatureOfInterest ;
+    rdfs:label     "Molenbeek catchment"@en , "Stroomgebied van de Molenbeek"@nl ;
+    sosa:isFeatureOfInterestOf omg-simulationrun:molenbeek-2018-s1 .
 
 # 3. Post-processing (PostProcessFlanders): Flanders exports in ton and ton/ha.
 omg-simulationrun:molenbeek-2018-s1-postprocessing

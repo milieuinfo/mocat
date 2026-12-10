@@ -57,8 +57,11 @@
 #      (VLAANDEREN, NEDERLAND - Dutch Natura 2000 areas through AERIUS/RIVM data).
 #
 # The example run is a fictitious dairy farm with a naturally ventilated barn modelled
-# with line sources. Coordinates, animal numbers, emissions, scores, run times and
-# data.omgeving.vlaanderen.be identifiers are illustrative.
+# with line sources. Coordinates, animal numbers, emissions, scores and run times are
+# illustrative. The run, its datasets and distributions, the organisations and the code
+# lists are fictitious and live under https://example.org/ (R10); the
+# data.omgeving.vlaanderen.be identifiers of the catalog, model, agents, schemas and
+# reference datasets are also illustrative and not yet minted by the publisher.
 # =============================================================================
 
 @prefix dcat:                <http://www.w3.org/ns/dcat#> .
@@ -77,19 +80,22 @@
 @prefix sosa:                <http://www.w3.org/ns/sosa/> .
 @prefix spdx-sw:             <https://spdx.org/rdf/3.0.1/terms/Software/> .
 @prefix spdx-purpose:        <https://spdx.org/rdf/3.0.1/terms/Software/SoftwarePurpose/> .
+@prefix vcard:               <http://www.w3.org/2006/vcard/ns#> .
 @prefix xsd:                 <http://www.w3.org/2001/XMLSchema#> .
-@prefix ex:                  <http://example.org/> .
+@prefix ex:                  <https://example.org/> .
+@prefix ex-simulationrun:    <https://example.org/simulationrun/> .
+@prefix ex-dataset:          <https://example.org/dataset/> .
+@prefix ex-distribution:     <https://example.org/distribution/> .
+@prefix ex-concept:          <https://example.org/concept/> .
 
 @prefix omg-catalog:         <https://data.omgeving.vlaanderen.be/id/catalog/> .
 @prefix omg-simulationmodel: <https://data.omgeving.vlaanderen.be/id/simulationmodel/> .
-@prefix omg-simulationrun:   <https://data.omgeving.vlaanderen.be/id/simulationrun/> .
 @prefix omg-agent:           <https://data.omgeving.vlaanderen.be/id/agent/> .
 @prefix omg-schema:          <https://data.omgeving.vlaanderen.be/id/schema/> .
 @prefix omg-shacl:           <https://data.omgeving.vlaanderen.be/id/shacl/> .
 @prefix omg-dataset:         <https://data.omgeving.vlaanderen.be/id/dataset/> .
 @prefix omg-distribution:    <https://data.omgeving.vlaanderen.be/id/distribution/> .
 @prefix omg-dataservice:     <https://data.omgeving.vlaanderen.be/id/dataservice/> .
-@prefix omg-concept:         <https://data.omgeving.vlaanderen.be/id/concept/impactscore/> .
 
 
 # =============================================================================
@@ -147,8 +153,8 @@ omg-catalog:DataAndSimulationModelCatalogue
     dcterms:publisher ex:OMG ;
     mocat:model    omg-simulationmodel:pas-impactscore ,
                    omg-simulationmodel:impact ;
-    dcat:dataset   omg-dataset:impactscore-scenario-example-dairy-farm ,
-                   omg-dataset:impact-scenario-example-dairy-farm ,
+    dcat:dataset   ex-dataset:impactscore-scenario-example-dairy-farm ,
+                   ex-dataset:impact-scenario-example-dairy-farm ,
                    omg-dataset:hh-vlops-nhx-vd-1km-26MZ24M517 ,
                    omg-dataset:hh-vlops-noy-vd-1km-26MZ24M517 ,
                    omg-dataset:hh-vlops-sox-vd-1km-26MZ24M517 ,
@@ -159,10 +165,10 @@ omg-catalog:DataAndSimulationModelCatalogue
                    omg-dataset:nz-kdw-vermesting-verzuring-2026 ,
                    omg-dataset:ps-hbtrl-deel ,
                    omg-dataset:aerius-relevant-habitats-netherlands ,
-                   omg-dataset:impactscore-deposition-example-dairy-farm ,
-                   omg-dataset:impactscore-result-example-dairy-farm ,
-                   omg-dataset:impactscore-features-example-dairy-farm ,
-                   omg-dataset:impactscore-report-example-dairy-farm .
+                   ex-dataset:impactscore-deposition-example-dairy-farm ,
+                   ex-dataset:impactscore-result-example-dairy-farm ,
+                   ex-dataset:impactscore-features-example-dairy-farm ,
+                   ex-dataset:impactscore-report-example-dairy-farm .
 
 
 # =============================================================================
@@ -170,7 +176,7 @@ omg-catalog:DataAndSimulationModelCatalogue
 # =============================================================================
 
 omg-simulationmodel:pas-impactscore
-    a                   mocat:SimulationModel, prov:Plan, p-plan:Step ;
+    a                   mocat:SimulationModel, prov:Plan, p-plan:Step, sosa:Procedure ;
     dcterms:title       "PAS-berekening - Impactscoretool"@nl, "PAS calculation - Impact score tool"@en ;
     dcterms:alternative "Impactscoretool"@nl, "Impactscore"@nl ;
     dcterms:description """The impact score tool calculates the impact of livestock farms and other (non-agricultural)
@@ -216,9 +222,9 @@ RabbitMQ and S3 object storage. It has been developed since 2016."""@en ;
                         <https://assets.vlaanderen.be/image/upload/v1793005145/repositories-prd/2026_10_26_wijzigingen_RLB_Landbouwdieren_bijlage_modeleringsafspraken_gdvqlq.pdf> ,
                         <https://ilvo.vlaanderen.be/uploads/documents/Finaal_Rapport_Validatie_IFDM_melkveestallen.pdf> ,
                         <https://omgeving.vlaanderen.be/nl/klimaat-en-milieu/impact-luchtkwaliteits-en-geurmodellering-voor-agro-industriele-bronnen-en-verkeer> ;
-    dcat:contactPoint   [ a <http://www.w3.org/2006/vcard/ns#Organization> ;
-                          <http://www.w3.org/2006/vcard/ns#fn>       "Stikstof - Departement Omgeving"@nl ;
-                          <http://www.w3.org/2006/vcard/ns#hasEmail> <mailto:stikstof@vlaanderen.be> ] ;
+    dcat:contactPoint   [ a vcard:Organization ;
+                          vcard:fn       "Stikstof - Departement Omgeving" ;
+                          vcard:hasEmail <mailto:stikstof@vlaanderen.be> ] ;
     dcat:version        "3.41.4" ;
     dcterms:issued      "2016-10-26"^^xsd:date ;                           # first commit of the impactscore application
     dcterms:modified    "2026-12-07"^^xsd:date ;
@@ -290,7 +296,7 @@ air quality and odour studies in environmental impact assessments."""@en ;
 <https://data.omgeving.vlaanderen.be/id/shacl/>
     a          owl:Ontology ;
     sh:declare [ sh:prefix    "ex" ;
-                 sh:namespace "http://example.org/"^^xsd:anyURI ] ;
+                 sh:namespace "https://example.org/"^^xsd:anyURI ] ;
     sh:declare [ sh:prefix    "xsd" ;
                  sh:namespace "http://www.w3.org/2001/XMLSchema#"^^xsd:anyURI ] .
 
@@ -407,7 +413,7 @@ omg-shacl:EmissionShape
     sh:targetClass      ex:Emissie ;
     sh:property         [ sh:path        ex:polluent ;
                           sh:name        "polluent"@nl ;
-                          sh:in          ( omg-concept:NH3 omg-concept:NOX omg-concept:SO2 ) ;
+                          sh:in          ( ex-concept:NH3 ex-concept:NOX ex-concept:SO2 ) ;
                           sh:minCount    1 ;
                           sh:maxCount    1 ] ;
     sh:property         [ sh:path        ex:hoeveelheid ;
@@ -424,7 +430,7 @@ omg-shacl:BarnShape
     sh:targetClass      ex:Stal ;
     sh:property         [ sh:path        ex:ventilatieType ;
                           sh:name        "ventilatieType"@nl ;
-                          sh:in          ( omg-concept:NATUURLIJK omg-concept:MECHANISCH ) ;
+                          sh:in          ( ex-concept:NATUURLIJK ex-concept:MECHANISCH ) ;
                           sh:minCount    1 ;
                           sh:maxCount    1 ] ;
     sh:property         [ sh:path        ex:ventilatieOpening ;
@@ -477,7 +483,7 @@ and passed to the dispersion model as emission per metre (kg/year/m)."""@en ;
     sh:property         [ sh:path        ex:richting ;
                           sh:name        "richting"@nl ;
                           sh:description "Direction of the opening (mechanical ventilation)."@en ;
-                          sh:in          ( omg-concept:VERTICAAL omg-concept:HORIZONTAAL ) ;
+                          sh:in          ( ex-concept:VERTICAAL ex-concept:HORIZONTAAL ) ;
                           sh:maxCount    1 ] ;
     sh:property         [ sh:path        ex:bedekking ;
                           sh:name        "bedekking"@nl ;
@@ -545,8 +551,8 @@ omg-shacl:ScoreMapConfigurationShape
     a                   sh:NodeShape ;
     rdfs:label          "Score map configuration"@en ;
     sh:targetClass      ex:ScoreKaartConfiguratie ;
-    sh:property         [ sh:path ex:criterium ; sh:name "criterium"@nl ; sh:in ( omg-concept:VERMESTING omg-concept:VERZURING ) ; sh:minCount 1 ; sh:maxCount 1 ] ;
-    sh:property         [ sh:path ex:gebied ;    sh:name "gebied"@nl ;    sh:in ( omg-concept:VLAANDEREN omg-concept:NEDERLAND ) ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path ex:criterium ; sh:name "criterium"@nl ; sh:in ( ex-concept:VERMESTING ex-concept:VERZURING ) ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path ex:gebied ;    sh:name "gebied"@nl ;    sh:in ( ex-concept:VLAANDEREN ex-concept:NEDERLAND ) ; sh:minCount 1 ; sh:maxCount 1 ] ;
     sh:property         [ sh:path ex:kaart ;     sh:name "kaart"@nl ;
                           sh:description "Id of a custom Natura 2000 area map uploaded through POST /api/v1/natura2000gebied."@en ;
                           sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] .
@@ -591,7 +597,7 @@ omg-shacl:VlopsCellShape
     rdfs:label          "VLOPS grid cell"@en ;
     sh:targetClass      ex:VlopsCel ;
     sh:property         [ sh:path ex:geom ;      sh:name "geometry"@en ; sh:datatype geo:wktLiteral ; sh:minCount 1 ; sh:maxCount 1 ] ;
-    sh:property         [ sh:path ex:criterium ; sh:name "criterium"@nl ; sh:in ( omg-concept:VERMESTING omg-concept:VERZURING ) ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path ex:criterium ; sh:name "criterium"@nl ; sh:in ( ex-concept:VERMESTING ex-concept:VERZURING ) ; sh:minCount 1 ; sh:maxCount 1 ] ;
     sh:property         [ sh:path ex:depositie ; sh:name "totale depositie"@nl ;
                           sh:description "Background deposition (kg N/ha/year for vermesting, Zeq/ha/year for verzuring)."@en ;
                           sh:datatype xsd:double ; sh:minInclusive 0 ; sh:minCount 1 ; sh:maxCount 1 ] .
@@ -663,7 +669,7 @@ omg-shacl:HabitatDirectiveSubareaShape
     sh:property         [ sh:path ex:naam ;       sh:name "naam"@nl ;       sh:datatype xsd:string ; sh:maxCount 1 ] ;
     sh:property         [ sh:path ex:hectares ;   sh:name "hectares"@nl ;   sh:description "Area of the subarea in ha."@en ;
                           sh:datatype xsd:double ; sh:minInclusive 0 ; sh:maxCount 1 ] ;
-    sh:property         [ sh:path ex:gebied ;     sh:name "gebied"@nl ; sh:in ( omg-concept:VLAANDEREN omg-concept:NEDERLAND ) ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path ex:gebied ;     sh:name "gebied"@nl ; sh:in ( ex-concept:VLAANDEREN ex-concept:NEDERLAND ) ; sh:maxCount 1 ] ;
     sh:property         [ sh:path ex:geom ;       sh:name "geom"@nl ; sh:datatype geo:wktLiteral ;
                           sh:pattern "^\\s*(<[^>]+>\\s*)?(MULTI)?POLYGON" ; sh:flags "i" ; sh:minCount 1 ; sh:maxCount 1 ] .
 
@@ -793,7 +799,7 @@ omg-shacl:VlopsDepositionVelocityCellShape
     rdfs:label          "VLOPS deposition velocity cell"@en ;
     sh:targetClass      ex:VlopsDepositiesnelheidCel ;
     sh:property         [ sh:path ex:geom ;     sh:name "geometry"@en ; sh:datatype geo:wktLiteral ; sh:minCount 1 ; sh:maxCount 1 ] ;
-    sh:property         [ sh:path ex:polluent ; sh:name "polluent"@nl ; sh:in ( omg-concept:NH3 omg-concept:NOX omg-concept:SO2 ) ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path ex:polluent ; sh:name "polluent"@nl ; sh:in ( ex-concept:NH3 ex-concept:NOX ex-concept:SO2 ) ; sh:minCount 1 ; sh:maxCount 1 ] ;
     sh:property         [ sh:path ex:depositiesnelheid ; sh:name "vd"@nl ; sh:description "Dry deposition velocity in cm/s."@en ;
                           sh:datatype xsd:double ; sh:minInclusive 0 ; sh:minCount 1 ; sh:maxCount 1 ] .
 
@@ -819,7 +825,7 @@ omg-shacl:ReceptorCellDepositionShape
     sh:property         [ sh:path ex:resolutie ;    sh:name "resolutie_m"@nl ; sh:datatype xsd:integer ;
                           sh:in ( 20 100 250 ) ; sh:minCount 1 ; sh:maxCount 1 ] ;
     sh:property         [ sh:path ex:polluent ;     sh:name "polluent"@nl ;
-                          sh:in ( omg-concept:NH3 omg-concept:NOX omg-concept:SO2 omg-concept:VERMESTING omg-concept:VERZURING ) ;
+                          sh:in ( ex-concept:NH3 ex-concept:NOX ex-concept:SO2 ex-concept:VERMESTING ex-concept:VERZURING ) ;
                           sh:minCount 1 ; sh:maxCount 1 ] ;
     sh:property         [ sh:path ex:eenheid ;      sh:name "eenheid"@nl ;
                           sh:in ( "KGN_HA_JAAR" "ZEQ_HA_JAAR" "KG_HA_DAG" "KG_M2_S" "MICROGRAM_M2_S" ) ; sh:minCount 1 ; sh:maxCount 1 ] ;
@@ -847,8 +853,8 @@ omg-shacl:ImpactscoreShape
                           sh:minInclusive 0 ;
                           sh:minCount    1 ;
                           sh:maxCount    1 ] ;
-    sh:property         [ sh:path ex:criterium ; sh:name "criterium"@nl ; sh:in ( omg-concept:VERMESTING omg-concept:VERZURING ) ; sh:minCount 1 ; sh:maxCount 1 ] ;
-    sh:property         [ sh:path ex:gebied ;    sh:name "gebied"@nl ;    sh:in ( omg-concept:VLAANDEREN omg-concept:NEDERLAND ) ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path ex:criterium ; sh:name "criterium"@nl ; sh:in ( ex-concept:VERMESTING ex-concept:VERZURING ) ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path ex:gebied ;    sh:name "gebied"@nl ;    sh:in ( ex-concept:VLAANDEREN ex-concept:NEDERLAND ) ; sh:minCount 1 ; sh:maxCount 1 ] ;
     sh:property         [ sh:path ex:puntMaximumSignificantieklasse ;
                           sh:name        "puntMaximumSignificantieKlasse"@nl ;
                           sh:description "Point (Lambert 72) of the significance class that determines the score; absent for the Netherlands and for a zero score."@en ;
@@ -970,17 +976,18 @@ spdx-purpose:application
 # EXECUTION LAYER - Simulation run (example: dairy farm, permit application)
 # =============================================================================
 
-omg-simulationrun:impactscore-example-dairy-farm
+ex-simulationrun:impactscore-example-dairy-farm
     a                        mocat:SimulationRun, prov:Activity ;
     dcterms:title            "Impact score calculation - example dairy farm (algemeen gebruik: update 2026)"@en ;
     dcterms:description      """Impact score of a fictitious dairy farm that applies for an environmental permit for a new
 naturally ventilated barn for 150 dairy cows, modelled with two line source openings."""@en ;
     p-plan:correspondsToStep omg-simulationmodel:pas-impactscore ;
     sosa:usedProcedure       omg-simulationmodel:pas-impactscore ;
+    sosa:hasFeatureOfInterest ex:SBZ-H-Vlaanderen , ex:Natura2000-Nederland ;
     prov:wasAssociatedWith   omg-agent:pasberekening ;
     prov:startedAtTime       "2026-12-08T10:15:00+01:00"^^xsd:dateTime ;        # illustrative
     prov:endedAtTime         "2026-12-08T10:21:00+01:00"^^xsd:dateTime ;        # illustrative
-    prov:used                omg-dataset:impactscore-scenario-example-dairy-farm ,
+    prov:used                ex-dataset:impactscore-scenario-example-dairy-farm ,
                              omg-dataset:impactscore-berekeningskader-2026 ,
                              omg-dataset:hh-vlops-tmd-1km-26MZ24M517 ,
                              omg-dataset:hh-vlops-tzd-1km-26MZ24M517 ,
@@ -988,13 +995,13 @@ naturally ventilated barn for 150 dairy cows, modelled with two line source open
                              omg-dataset:nz-kdw-vermesting-verzuring-2026 ,
                              omg-dataset:ps-hbtrl-deel ,
                              omg-dataset:aerius-relevant-habitats-netherlands ;
-    prov:generated           omg-dataset:impactscore-deposition-example-dairy-farm ,
-                             omg-dataset:impactscore-result-example-dairy-farm ,
-                             omg-dataset:impactscore-features-example-dairy-farm ,
-                             omg-dataset:impactscore-report-example-dairy-farm .
+    prov:generated           ex-dataset:impactscore-deposition-example-dairy-farm ,
+                             ex-dataset:impactscore-result-example-dairy-farm ,
+                             ex-dataset:impactscore-features-example-dairy-farm ,
+                             ex-dataset:impactscore-report-example-dairy-farm .
 
 # IMPACT run started by PAS-berekening for the same scenario
-omg-simulationrun:impactscore-example-dairy-farm-impact
+ex-simulationrun:impactscore-example-dairy-farm-impact
     a                        mocat:SimulationRun, prov:Activity ;
     dcterms:title            "IMPACT deposition calculation - example dairy farm"@en ;
     dcterms:description      """IMPACT scenario started by PAS-berekening (POST /api/v1/scenarioberekening): meteo zone
@@ -1003,25 +1010,48 @@ no double-count correction (no reported 2012 situation), no stack downwash, sour
 receptor height 4.0 m, pollutants NH3 (vd 0.01 m/s, lambda 7.78E-5), NOx (vd 0.0025 m/s, lambda 7.22E-7) and SO2
 (vd 0.01 m/s, lambda 7.78E-5), two line sources (emission per metre), receptor grid of 20/100/250 m within 20 km.
 The IFDM Runner split the job over IFDM workers and multiplied the concentrations with the VLOPS deposition velocities."""@en ;
-    dcterms:isPartOf         omg-simulationrun:impactscore-example-dairy-farm ;
+    dcterms:isPartOf         ex-simulationrun:impactscore-example-dairy-farm ;
     p-plan:correspondsToStep omg-simulationmodel:impact ;
     sosa:usedProcedure       omg-simulationmodel:impact ;
+    sosa:hasFeatureOfInterest ex:StudyAreaExampleDairyFarm ;
     prov:wasAssociatedWith   omg-agent:impact , omg-agent:ifdm-runner ;
     prov:wasInfluencedBy     omg-agent:ifdm-worker ;                         # IFDM model itself (version unknown)
-    prov:wasStartedBy        omg-dataset:impact-scenario-example-dairy-farm ;
-    prov:used                omg-dataset:impact-scenario-example-dairy-farm ,
+    prov:wasStartedBy        ex-dataset:impact-scenario-example-dairy-farm ;
+    prov:used                ex-dataset:impact-scenario-example-dairy-farm ,
                              omg-dataset:hh-vlops-nhx-vd-1km-26MZ24M517 ,
                              omg-dataset:hh-vlops-noy-vd-1km-26MZ24M517 ,
                              omg-dataset:hh-vlops-sox-vd-1km-26MZ24M517 ,
                              omg-dataset:hh-vlops-tmd-1km-26MZ24M517 ,
                              omg-dataset:hh-vlops-tzd-1km-26MZ24M517 ;
-    prov:generated           omg-dataset:impactscore-deposition-example-dairy-farm .
+    prov:generated           ex-dataset:impactscore-deposition-example-dairy-farm .
+
+# What the runs are about (sosa:hasFeatureOfInterest): the habitat areas whose nitrogen
+# deposition is scored, and the area around the farm for which IMPACT computes the deposition.
+# The inverse sosa:isFeatureOfInterestOf is stated as well: SOSA requires it on every
+# sosa:FeatureOfInterest, and SHACL does not infer it.
+ex:SBZ-H-Vlaanderen
+    a              sosa:FeatureOfInterest ;
+    rdfs:label     "Natura 2000 habitat directive areas (SBZ-H) in Flanders"@en , "Speciale beschermingszones habitatrichtlijn (SBZ-H) in Vlaanderen"@nl ;
+    sosa:isFeatureOfInterestOf ex-simulationrun:impactscore-example-dairy-farm ;
+    rdfs:seeAlso   omg-dataset:ps-hbtrl-deel , omg-dataset:nz-n-gevoelige-habitats-sbz-2026 .
+
+ex:Natura2000-Nederland
+    a              sosa:FeatureOfInterest ;
+    rdfs:label     "Nitrogen-sensitive Natura 2000 habitats in the Netherlands"@en ;
+    sosa:isFeatureOfInterestOf ex-simulationrun:impactscore-example-dairy-farm ;
+    rdfs:seeAlso   omg-dataset:aerius-relevant-habitats-netherlands .
+
+ex:StudyAreaExampleDairyFarm
+    a              sosa:FeatureOfInterest ;
+    rdfs:label     "Area within 20 km of the example dairy farm (IMPACT receptor grid)"@en ;
+    rdfs:comment   "Receptor grid of 20 m, 100 m and 250 m cells within 20 km of the barn."@en ;
+    sosa:isFeatureOfInterestOf ex-simulationrun:impactscore-example-dairy-farm-impact .
 
 # =============================================================================
 # DATA LAYER - Input datasets
 # =============================================================================
 
-omg-dataset:impactscore-scenario-example-dairy-farm
+ex-dataset:impactscore-scenario-example-dairy-farm
     a                             dcat:Dataset ;
     dcterms:title                 "Impact score scenario - example dairy farm"@en ;
     dcterms:description           """New situation: one barn, natural ventilation via line sources, 150 dairy cows
@@ -1030,9 +1060,10 @@ windbreak net (factor 3). The barn emission calculated with the Stalemissies emi
 (illustrative). No reported 2012 situation."""@en ;
     dcterms:creator               ex:ExampleDairyFarm ;
     dcterms:publisher             ex:OMG ;
-    dcterms:spatial               [ a dcterms:Location ;
-                                    geo:asWKT "<http://www.opengis.net/def/crs/EPSG/0/31370> POINT(172500 216300)"^^geo:wktLiteral ] ;  # illustrative
-    dcat:distribution             omg-distribution:impactscore-scenario-example-dairy-farm-json ;
+    dcterms:spatial               [ a dcterms:Location , geo:Feature ;
+                                    geo:hasGeometry [ a geo:Geometry ;
+                                                      geo:asWKT "<http://www.opengis.net/def/crs/EPSG/0/31370> POINT(172500 216300)"^^geo:wktLiteral ] ] ;  # illustrative
+    dcat:distribution             ex-distribution:impactscore-scenario-example-dairy-farm-json ;
     mocat:conformsToSpecification omg-schema:ImpactscoreScenarioSchema ;
     p-plan:correspondsToVariable  omg-schema:ImpactscoreScenarioSchema .
 
@@ -1048,12 +1079,12 @@ ex:ExampleSituation
 
 ex:ExampleBarn
     a                     ex:Stal ;
-    ex:ventilatieType     omg-concept:NATUURLIJK ;
+    ex:ventilatieType     ex-concept:NATUURLIJK ;
     ex:stalbezetting      [ a ex:Stalbezetting ;
                             ex:hoeveelheid   150 ;
                             ex:diercategorie "MELKKOE" ;               # illustrative code
                             ex:staltype      "OVERIGE" ] ;             # illustrative code
-    ex:emissie            [ a ex:Emissie ; ex:polluent omg-concept:NH3 ; ex:hoeveelheid 1425.0 ] ;
+    ex:emissie            [ a ex:Emissie ; ex:polluent ex-concept:NH3 ; ex:hoeveelheid 1425.0 ] ;
     ex:ventilatieOpening  [ a ex:VentilatieOpening ;
                             ex:lijn      "<http://www.opengis.net/def/crs/EPSG/0/31370> LINESTRING(172470 216290, 172530 216290)"^^geo:wktLiteral ;
                             ex:hoogte    1.5 ;
@@ -1086,18 +1117,18 @@ ex:AlgemeenGebruikUpdate2026
                       [ ex:versieType "NATUURSTREEFBEELDENKAART" ;   ex:tag "juni 2026" ] ,
                       [ ex:versieType "KDW_LIJST" ;                  ex:tag "BIJGESTELD" ] .
 
-omg-dataset:impact-scenario-example-dairy-farm
+ex-dataset:impact-scenario-example-dairy-farm
     a                             dcat:Dataset ;
     dcterms:title                 "IMPACT scenario request - example dairy farm"@en ;
     dcterms:description           """ScenarioDTO generated by PAS-berekening from the impact score scenario: the barn emission
 distributed over the two openings pro rata the ventilation area and passed as line sources in kg/year/m, the
 pollutant parameters, VLOPS tag 26MZ24M517 and the receptor grid within 20 km of the sources."""@en ;
     dcterms:publisher             ex:OMG ;
-    dcat:distribution             omg-distribution:impact-scenario-example-dairy-farm-json ;
+    dcat:distribution             ex-distribution:impact-scenario-example-dairy-farm-json ;
     mocat:conformsToSpecification omg-schema:ImpactScenarioRequestSchema ;
     p-plan:correspondsToVariable  omg-schema:ImpactScenarioRequestSchema ;
-    prov:wasDerivedFrom           omg-dataset:impactscore-scenario-example-dairy-farm ;
-    prov:wasGeneratedBy           omg-simulationrun:impactscore-example-dairy-farm .
+    prov:wasDerivedFrom           ex-dataset:impactscore-scenario-example-dairy-farm ;
+    prov:wasGeneratedBy           ex-simulationrun:impactscore-example-dairy-farm .
 
 # ---- Reference data from MercatorNet (Departement Omgeving), described from their ISO 19139 metadata
 # ---- (metadata.omgeving.vlaanderen.be); identifiers are the metadata file identifiers.
@@ -1344,76 +1375,76 @@ omg-dataset:aerius-relevant-habitats-netherlands
 # DATA LAYER - Output datasets
 # =============================================================================
 
-omg-dataset:impactscore-deposition-example-dairy-farm
+ex-dataset:impactscore-deposition-example-dairy-farm
     a                             dcat:Dataset ;
     dcterms:title                 "IMPACT deposition GeoPackage - example dairy farm"@en ;
     dcterms:description           "Deposition per receptor cell for VERMESTING (kg N/ha/year) and VERZURING (Zeq/ha/year), variants VOORGROND and VOORGROND_EN_ACHTERGROND, with the data source versions (VLOPS 26MZ24M517, IFDM, meteo year 2017)."@en ;
     dcterms:publisher             ex:OMG ;
-    dcat:distribution             omg-distribution:impactscore-deposition-example-dairy-farm-gpkg ;
+    dcat:distribution             ex-distribution:impactscore-deposition-example-dairy-farm-gpkg ;
     mocat:conformsToSpecification omg-schema:ForegroundDepositionGridSchema ;
     p-plan:correspondsToVariable  omg-schema:ForegroundDepositionGridSchema ;
-    prov:wasGeneratedBy           omg-simulationrun:impactscore-example-dairy-farm-impact ;
-    prov:wasDerivedFrom           omg-dataset:impact-scenario-example-dairy-farm ,
+    prov:wasGeneratedBy           ex-simulationrun:impactscore-example-dairy-farm-impact ;
+    prov:wasDerivedFrom           ex-dataset:impact-scenario-example-dairy-farm ,
                                   omg-dataset:hh-vlops-nhx-vd-1km-26MZ24M517 ,
                                   omg-dataset:hh-vlops-noy-vd-1km-26MZ24M517 ,
                                   omg-dataset:hh-vlops-sox-vd-1km-26MZ24M517 ,
                                   omg-dataset:hh-vlops-tmd-1km-26MZ24M517 ,
                                   omg-dataset:hh-vlops-tzd-1km-26MZ24M517 .
 
-omg-dataset:impactscore-result-example-dairy-farm
+ex-dataset:impactscore-result-example-dairy-farm
     a                             dcat:Dataset ;
     dcterms:title                 "Impact scores - example dairy farm"@en ;
     dcterms:description           "Illustrative result: vermesting Vlaanderen 0.12 %, verzuring Vlaanderen 0.09 %, vermesting Nederland 0 %. The vermesting score is above the 0.025 % threshold for livestock farms: an appropriate assessment and the depositietrendtool are required."@en ;
     dcterms:publisher             ex:OMG ;
-    dcat:distribution             omg-distribution:impactscore-result-example-dairy-farm-json ;
+    dcat:distribution             ex-distribution:impactscore-result-example-dairy-farm-json ;
     mocat:conformsToSpecification omg-schema:ImpactscoreResultSchema ;
     p-plan:correspondsToVariable  omg-schema:ImpactscoreResultSchema ;
-    prov:wasGeneratedBy           omg-simulationrun:impactscore-example-dairy-farm ;
-    prov:wasDerivedFrom           omg-dataset:impactscore-deposition-example-dairy-farm .
+    prov:wasGeneratedBy           ex-simulationrun:impactscore-example-dairy-farm ;
+    prov:wasDerivedFrom           ex-dataset:impactscore-deposition-example-dairy-farm .
 
 ex:ExampleScoreVermestingVlaanderen
     a                               ex:Impactscore ;
     ex:score                        "0.12"^^xsd:double ;
-    ex:criterium                    omg-concept:VERMESTING ;
-    ex:gebied                       omg-concept:VLAANDEREN ;
+    ex:criterium                    ex-concept:VERMESTING ;
+    ex:gebied                       ex-concept:VLAANDEREN ;
     ex:puntMaximumSignificantieklasse "<http://www.opengis.net/def/crs/EPSG/0/31370> POINT(174120 217840)"^^geo:wktLiteral ;
     ex:status                       "VERWERKT" .
 
 ex:ExampleScoreVerzuringVlaanderen
     a                               ex:Impactscore ;
     ex:score                        "0.09"^^xsd:double ;
-    ex:criterium                    omg-concept:VERZURING ;
-    ex:gebied                       omg-concept:VLAANDEREN ;
+    ex:criterium                    ex-concept:VERZURING ;
+    ex:gebied                       ex-concept:VLAANDEREN ;
     ex:puntMaximumSignificantieklasse "<http://www.opengis.net/def/crs/EPSG/0/31370> POINT(174120 217840)"^^geo:wktLiteral .
 
 ex:ExampleScoreVermestingNederland
     a                               ex:Impactscore ;
     ex:score                        "0.0"^^xsd:double ;
-    ex:criterium                    omg-concept:VERMESTING ;
-    ex:gebied                       omg-concept:NEDERLAND .
+    ex:criterium                    ex-concept:VERMESTING ;
+    ex:gebied                       ex-concept:NEDERLAND .
 
-omg-dataset:impactscore-features-example-dairy-farm
+ex-dataset:impactscore-features-example-dairy-farm
     a                             dcat:Dataset ;
     dcterms:title                 "Significance classes and habitats with exceeded KDW - example dairy farm"@en ;
     dcterms:publisher             ex:OMG ;
-    dcat:distribution             omg-distribution:impactscore-features-example-dairy-farm-gpkg ;
+    dcat:distribution             ex-distribution:impactscore-features-example-dairy-farm-gpkg ;
     mocat:conformsToSpecification omg-schema:SignificanceClassSchema ;
     p-plan:correspondsToVariable  omg-schema:SignificanceClassSchema ;
-    prov:wasGeneratedBy           omg-simulationrun:impactscore-example-dairy-farm ;
-    prov:wasDerivedFrom           omg-dataset:impactscore-deposition-example-dairy-farm ,
+    prov:wasGeneratedBy           ex-simulationrun:impactscore-example-dairy-farm ;
+    prov:wasDerivedFrom           ex-dataset:impactscore-deposition-example-dairy-farm ,
                                   omg-dataset:nz-n-gevoelige-habitats-sbz-2026 ,
                                   omg-dataset:nz-kdw-vermesting-verzuring-2026 .
 
-omg-dataset:impactscore-report-example-dairy-farm
+ex-dataset:impactscore-report-example-dairy-farm
     a                             dcat:Dataset ;
     dcterms:title                 "Impact score report - example dairy farm"@en ;
     dcterms:description           "Report to be added to the permit application in the Omgevingsloket; the permitting authority can reopen it in the impact score tool."@en ;
     dcterms:publisher             ex:OMG ;
-    dcat:distribution             omg-distribution:impactscore-report-example-dairy-farm-html ;
+    dcat:distribution             ex-distribution:impactscore-report-example-dairy-farm-html ;
     mocat:conformsToSpecification omg-schema:ImpactscoreReportSchema ;
     p-plan:correspondsToVariable  omg-schema:ImpactscoreReportSchema ;
-    prov:wasGeneratedBy           omg-simulationrun:impactscore-example-dairy-farm ;
-    prov:wasDerivedFrom           omg-dataset:impactscore-result-example-dairy-farm .
+    prov:wasGeneratedBy           ex-simulationrun:impactscore-example-dairy-farm ;
+    prov:wasDerivedFrom           ex-dataset:impactscore-result-example-dairy-farm .
 
 
 # =============================================================================
@@ -1421,26 +1452,26 @@ omg-dataset:impactscore-report-example-dairy-farm
 # The scenario uuid 00000000-0000-4000-8000-000000000001 is illustrative.
 # =============================================================================
 
-omg-distribution:impactscore-scenario-example-dairy-farm-json
+ex-distribution:impactscore-scenario-example-dairy-farm-json
     a                dcat:Distribution ;
     dcterms:title    "Impact score scenario - JSON request (Impactscore API v1)"@en ;
     dcterms:format   <http://publications.europa.eu/resource/authority/file-type/JSON> ;
     dcat:accessURL   <https://pasberekening.omgeving.vlaanderen.be/api/v1/impactscorescenario/00000000-0000-4000-8000-000000000001> .
 
-omg-distribution:impactscore-result-example-dairy-farm-json
+ex-distribution:impactscore-result-example-dairy-farm-json
     a                dcat:Distribution ;
     dcterms:title    "Impact scores - JSON response (Impactscore API v1)"@en ;
     dcterms:format   <http://publications.europa.eu/resource/authority/file-type/JSON> ;
     dcat:accessURL   <https://pasberekening.omgeving.vlaanderen.be/api/v1/impactscorescenario/00000000-0000-4000-8000-000000000001> .
 
-omg-distribution:impactscore-features-example-dairy-farm-gpkg
+ex-distribution:impactscore-features-example-dairy-farm-gpkg
     a                dcat:Distribution ;
     dcterms:title    "Significance classes - zipped GeoPackage"@en ;
     dcterms:format   <http://publications.europa.eu/resource/authority/file-type/GPKG> ;
     dcat:compressFormat <http://www.iana.org/assignments/media-types/application/zip> ;
     dcat:downloadURL <https://pasberekening.omgeving.vlaanderen.be/api/v1/impactscorescenario/00000000-0000-4000-8000-000000000001/features> .
 
-omg-distribution:impactscore-report-example-dairy-farm-html
+ex-distribution:impactscore-report-example-dairy-farm-html
     a                dcat:Distribution ;
     dcterms:title    "Impact score report - web page"@en ;
     dcterms:format   <http://publications.europa.eu/resource/authority/file-type/HTML> ;
@@ -1478,7 +1509,7 @@ omg-dataservice:impact-api
     dcterms:description   "POST /scenarioberekening (start), GET /scenario/{id} (scenario), GET /scenario/{id}/deposities (GeoPackage), GET /scenario/{id}/ifdmbestand (IFDM input), GET /databron-versies. OAuth2 client credentials (Keycloak)."@en ;
     dcterms:publisher     ex:OMG ;
     dcat:endpointURL      <https://impact.omgeving.vlaanderen.be/api/v1> ;
-    dcat:servesDataset    omg-dataset:impactscore-deposition-example-dairy-farm .
+    dcat:servesDataset    ex-dataset:impactscore-deposition-example-dairy-farm .
 
 omg-dataservice:metadata-omgeving-csw
     a                     dcat:DataService ;
@@ -1566,14 +1597,14 @@ omg-distribution:hh-vlops-sox-vd-1km-26MZ24M517-geotiff
     dcat:downloadURL <https://dataplatform.omgeving.vlaanderen.be/public/mercatornet/hh_vlops_sox_vd_1km_26MZ24M517/hh_vlops_sox_vd_1km_26MZ24M517?format=tiff> .
 
 # IMPACT scenario id 123456 is illustrative.
-omg-distribution:impact-scenario-example-dairy-farm-json
+ex-distribution:impact-scenario-example-dairy-farm-json
     a                dcat:Distribution ;
     dcterms:title    "IMPACT scenario - JSON (ScenarioDTO)"@en ;
     dcterms:format   <http://publications.europa.eu/resource/authority/file-type/JSON> ;
     dcat:accessService omg-dataservice:impact-api ;
     dcat:accessURL   <https://impact.omgeving.vlaanderen.be/api/v1/scenario/123456> .
 
-omg-distribution:impactscore-deposition-example-dairy-farm-gpkg
+ex-distribution:impactscore-deposition-example-dairy-farm-gpkg
     a                dcat:Distribution ;
     dcterms:title    "IMPACT deposities - GeoPackage"@en ;
     dcterms:format   <http://publications.europa.eu/resource/authority/file-type/GPKG> ;
@@ -1639,39 +1670,39 @@ omg-distribution:ps-hbtrl-wfs
 # Code lists
 # =============================================================================
 
-omg-concept:scheme
+ex-concept:scheme
     a                  skos:ConceptScheme ;
     skos:prefLabel     "Impact score code lists"@en ;
-    skos:hasTopConcept omg-concept:polluent, omg-concept:criterium, omg-concept:gebied,
-                       omg-concept:ventilatieType, omg-concept:richting .
+    skos:hasTopConcept ex-concept:polluent, ex-concept:criterium, ex-concept:gebied,
+                       ex-concept:ventilatieType, ex-concept:richting .
 
-omg-concept:polluent       a skos:Concept ; skos:inScheme omg-concept:scheme ; skos:prefLabel "polluent"@nl .
-omg-concept:NH3            a skos:Concept ; skos:inScheme omg-concept:scheme ; skos:broader omg-concept:polluent ; skos:notation "NH3" ; skos:prefLabel "ammoniak"@nl ;
+ex-concept:polluent       a skos:Concept ; skos:inScheme ex-concept:scheme ; skos:prefLabel "polluent"@nl .
+ex-concept:NH3            a skos:Concept ; skos:inScheme ex-concept:scheme ; skos:broader ex-concept:polluent ; skos:notation "NH3" ; skos:prefLabel "ammoniak"@nl ;
                            skos:definition "Molar mass 17 g/mol; vermestend and verzurend (1 Zeq per mol)."@en .
-omg-concept:NOX            a skos:Concept ; skos:inScheme omg-concept:scheme ; skos:broader omg-concept:polluent ; skos:notation "NOX" ; skos:prefLabel "stikstofoxiden"@nl ;
+ex-concept:NOX            a skos:Concept ; skos:inScheme ex-concept:scheme ; skos:broader ex-concept:polluent ; skos:notation "NOX" ; skos:prefLabel "stikstofoxiden"@nl ;
                            skos:definition "Molar mass 46 g/mol (as NO2); vermestend and verzurend (1 Zeq per mol)."@en .
-omg-concept:SO2            a skos:Concept ; skos:inScheme omg-concept:scheme ; skos:broader omg-concept:polluent ; skos:notation "SO2" ; skos:prefLabel "zwaveldioxide"@nl ;
+ex-concept:SO2            a skos:Concept ; skos:inScheme ex-concept:scheme ; skos:broader ex-concept:polluent ; skos:notation "SO2" ; skos:prefLabel "zwaveldioxide"@nl ;
                            skos:definition "Molar mass 64 g/mol; only verzurend (2 Zeq per mol)."@en .
 
-omg-concept:criterium      a skos:Concept ; skos:inScheme omg-concept:scheme ; skos:prefLabel "overschrijdingscriterium"@nl .
-omg-concept:VERMESTING     a skos:Concept ; skos:inScheme omg-concept:scheme ; skos:broader omg-concept:criterium ; skos:notation "VERMESTING" ;
+ex-concept:criterium      a skos:Concept ; skos:inScheme ex-concept:scheme ; skos:prefLabel "overschrijdingscriterium"@nl .
+ex-concept:VERMESTING     a skos:Concept ; skos:inScheme ex-concept:scheme ; skos:broader ex-concept:criterium ; skos:notation "VERMESTING" ;
                            skos:prefLabel "vermesting"@nl, "eutrophication"@en ;
                            skos:definition "Total eutrophying deposition of NH3 and NOx, in kg N/ha/year."@en .
-omg-concept:VERZURING      a skos:Concept ; skos:inScheme omg-concept:scheme ; skos:broader omg-concept:criterium ; skos:notation "VERZURING" ;
+ex-concept:VERZURING      a skos:Concept ; skos:inScheme ex-concept:scheme ; skos:broader ex-concept:criterium ; skos:notation "VERZURING" ;
                            skos:prefLabel "verzuring"@nl, "acidification"@en ;
                            skos:definition "Total acidifying deposition of NH3, NOx and SO2, in Zeq/ha/year."@en .
 
-omg-concept:gebied         a skos:Concept ; skos:inScheme omg-concept:scheme ; skos:prefLabel "gebied"@nl .
-omg-concept:VLAANDEREN     a skos:Concept ; skos:inScheme omg-concept:scheme ; skos:broader omg-concept:gebied ; skos:notation "VLAANDEREN" ; skos:prefLabel "Vlaanderen"@nl .
-omg-concept:NEDERLAND      a skos:Concept ; skos:inScheme omg-concept:scheme ; skos:broader omg-concept:gebied ; skos:notation "NEDERLAND" ; skos:prefLabel "Nederland"@nl .
+ex-concept:gebied         a skos:Concept ; skos:inScheme ex-concept:scheme ; skos:prefLabel "gebied"@nl .
+ex-concept:VLAANDEREN     a skos:Concept ; skos:inScheme ex-concept:scheme ; skos:broader ex-concept:gebied ; skos:notation "VLAANDEREN" ; skos:prefLabel "Vlaanderen"@nl .
+ex-concept:NEDERLAND      a skos:Concept ; skos:inScheme ex-concept:scheme ; skos:broader ex-concept:gebied ; skos:notation "NEDERLAND" ; skos:prefLabel "Nederland"@nl .
 
-omg-concept:ventilatieType a skos:Concept ; skos:inScheme omg-concept:scheme ; skos:prefLabel "ventilatietype"@nl .
-omg-concept:NATUURLIJK     a skos:Concept ; skos:inScheme omg-concept:scheme ; skos:broader omg-concept:ventilatieType ; skos:notation "NATUURLIJK" ; skos:prefLabel "natuurlijke ventilatie"@nl .
-omg-concept:MECHANISCH     a skos:Concept ; skos:inScheme omg-concept:scheme ; skos:broader omg-concept:ventilatieType ; skos:notation "MECHANISCH" ; skos:prefLabel "mechanische ventilatie"@nl .
+ex-concept:ventilatieType a skos:Concept ; skos:inScheme ex-concept:scheme ; skos:prefLabel "ventilatietype"@nl .
+ex-concept:NATUURLIJK     a skos:Concept ; skos:inScheme ex-concept:scheme ; skos:broader ex-concept:ventilatieType ; skos:notation "NATUURLIJK" ; skos:prefLabel "natuurlijke ventilatie"@nl .
+ex-concept:MECHANISCH     a skos:Concept ; skos:inScheme ex-concept:scheme ; skos:broader ex-concept:ventilatieType ; skos:notation "MECHANISCH" ; skos:prefLabel "mechanische ventilatie"@nl .
 
-omg-concept:richting       a skos:Concept ; skos:inScheme omg-concept:scheme ; skos:prefLabel "richting ventilatieopening"@nl .
-omg-concept:VERTICAAL      a skos:Concept ; skos:inScheme omg-concept:scheme ; skos:broader omg-concept:richting ; skos:notation "VERTICAAL" ; skos:prefLabel "verticaal"@nl .
-omg-concept:HORIZONTAAL    a skos:Concept ; skos:inScheme omg-concept:scheme ; skos:broader omg-concept:richting ; skos:notation "HORIZONTAAL" ; skos:prefLabel "horizontaal"@nl .
+ex-concept:richting       a skos:Concept ; skos:inScheme ex-concept:scheme ; skos:prefLabel "richting ventilatieopening"@nl .
+ex-concept:VERTICAAL      a skos:Concept ; skos:inScheme ex-concept:scheme ; skos:broader ex-concept:richting ; skos:notation "VERTICAAL" ; skos:prefLabel "verticaal"@nl .
+ex-concept:HORIZONTAAL    a skos:Concept ; skos:inScheme ex-concept:scheme ; skos:broader ex-concept:richting ; skos:notation "HORIZONTAAL" ; skos:prefLabel "horizontaal"@nl .
 
 
 # =============================================================================
@@ -1680,7 +1711,7 @@ omg-concept:HORIZONTAAL    a skos:Concept ; skos:inScheme omg-concept:scheme ; s
 
 ex:ThresholdLivestock
     a               skos:Concept ;
-    skos:inScheme   omg-concept:scheme ;
+    skos:inScheme   ex-concept:scheme ;
     dcterms:source  <https://navigator.emis.vito.be/detail?woId=89223&woLang=nl> ;                     # Stikstofdecreet
     skos:prefLabel  "Drempel veehouderijen en mestverwerkingsinstallaties"@nl ;
     skos:definition "Impact score > 0.025 %: appropriate assessment and depositietrendtool required (unless art. 38 Stikstofdecreet applies)."@en ;
@@ -1688,7 +1719,7 @@ ex:ThresholdLivestock
 
 ex:ThresholdStationarySources
     a               skos:Concept ;
-    skos:inScheme   omg-concept:scheme ;
+    skos:inScheme   ex-concept:scheme ;
     dcterms:source  <https://navigator.emis.vito.be/detail?woId=89223&woLang=nl> ;                     # Stikstofdecreet
     skos:prefLabel  "Drempel stationaire bronnen en mobiliteit"@nl ;
     skos:definition "Impact score > 1 %: appropriate assessment and depositietrendtool required."@en ;
@@ -1696,7 +1727,7 @@ ex:ThresholdStationarySources
 
 ex:ThresholdPeakPolluter
     a               skos:Concept ;
-    skos:inScheme   omg-concept:scheme ;
+    skos:inScheme   ex-concept:scheme ;
     dcterms:source  <https://navigator.emis.vito.be/detail?woId=89223&woLang=nl> ;                     # Stikstofdecreet
     skos:prefLabel  "Piekbelaster"@nl ;
     skos:definition "An IIOA with an impact score >= 50 % in at least 2 of the 3 calculation frameworks piekbelasters 2020, 2021 and 2022."@en ;
