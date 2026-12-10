@@ -7,3 +7,6 @@ tools/
 
 # Claude Code: local settings
 .claude/settings.local.json
+
+# oslo-ld-kit: local copy of the kit, not under version control here
+oslo-ld-kit/
