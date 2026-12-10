@@ -168,8 +168,8 @@ omg-catalog:DataAndSimulationModelCatalogue
 
 omg-simulationmodel:watem-sedem
     a                   prov:Plan ;
-    dcterms:title       "WaTEM/SEDEM"@en ;
-    dcterms:alternative "Water and Tillage Erosion Model / Sediment Delivery Model"@en ;
+    dcterms:title       "Water and Tillage Erosion Model / Sediment Delivery Model (WaTEM/SEDEM)"@en ;
+    dcterms:alternative "WaTEM/SEDEM"@en ;
     dcterms:description """WaTEM/SEDEM is a spatially distributed soil erosion and sediment delivery model for use at catchment scale.
 It combines a gross erosion module based on the Revised Universal Soil Loss Equation (RUSLE, E = R.K.LS.C.P) with a spatially explicit sediment routing module.
 For each raster cell, the sediment that enters the cell plus the locally eroded soil is compared with a local transport capacity (TC = ktc.R.K.T, Van Oost et al. 2000 or Verstraeten et al. 2007). Sediment above the transport capacity is deposited; the remainder is routed downslope to the next cell(s).

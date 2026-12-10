@@ -77,7 +77,7 @@ omg-catalog:DataAndSimulationModelCatalogue
 
 omg-simulationmodel:selem-lulucf
     a                   mocat:SimulationModel, prov:Plan, p-plan:Step ;
-    dcterms:title       "SELEM - LULUCF"@en ;
+    dcterms:title       "Spatially Explicit Landuse Emission Model (SELEM - LULUCF)"@en ;
     dcterms:alternative "Spatially Explicit Landuse Emission Model"@en ;
     dcterms:description """SELEM is a proof-of-concept calculation method for the reporting of greenhouse gas (GHG) emissions and carbon
 removals from Land Use, Land Use Change and Forestry (LULUCF), following the IPCC guidelines.
