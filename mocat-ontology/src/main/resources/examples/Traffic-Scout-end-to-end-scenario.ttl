@@ -31,7 +31,7 @@
 @prefix spdx-core:           <https://spdx.org/rdf/3.0.1/terms/Core/> .
 @prefix spdx-core-algo:      <https://spdx.org/rdf/3.0.1/terms/Core/HashAlgorithm/> .
 @prefix xsd:                 <http://www.w3.org/2001/XMLSchema#> .
-@prefix ex:                  <http://example.org/> .
+@prefix ex:                  <https://example.org/> .
 @prefix owl:                 <http://www.w3.org/2002/07/owl#> .
 @prefix org:                 <http://www.w3.org/ns/org#> .
 
@@ -64,7 +64,7 @@ omg-catalog:DataAndSimulationModelCatalogue
 # ── PLAN LAYER ────────────────────────────────────────────────────────────────
 
 omg-simulationmodel:traffic-scout
-    a                   prov:Plan ;
+    a                   mocat:SimulationModel, prov:Plan, p-plan:Step, sosa:Procedure ;
     dcterms:title       "Traffic Scout"@en ;
     dcterms:description """Traffic Scout is a traffic simulation model developed by Transport & Mobility Leuven (TML).
 It supports scenario calculations of multimodal traffic flows (car, truck, bicycle) at the mesoscopic level and allows to perform selected link analysis (SLA) as post-processing.
@@ -95,47 +95,47 @@ A Traffic Scout model is configured and calibrated for a specific region using m
 <https://data.omgeving.vlaanderen.be/id/shacl/>
     a          owl:Ontology ;
     sh:declare [ sh:prefix    "ex" ;
-                 sh:namespace "http://example.org/"^^xsd:anyURI ] ;
+                 sh:namespace "https://example.org/"^^xsd:anyURI ] ;
     sh:declare [ sh:prefix    "rdf" ;
                  sh:namespace "http://www.w3.org/1999/02/22-rdf-syntax-ns#"^^xsd:anyURI ] .
 
 # ── DataSpecification (p-plan:Variable) ──────────────────────────────────────
 
 omg-schema:TransportNetworkSchema
-    a                   p-plan:Variable ;
+    a                   mocat:DataSpecification, p-plan:Variable ;
     dcterms:title       "Transport Network schema"@en ;
     dcterms:description "A transport network consists of nodes (vertices), edges, turn movements and zones."@en ;
-    dcterms:hasPart     omg-shacl:TransportNodeShape, omg-shacl:TransportEdgeShape, omg-shacl:TurnMovementShape,
+    sh:node             omg-shacl:TransportNodeShape, omg-shacl:TransportEdgeShape, omg-shacl:TurnMovementShape,
                         omg-shacl:TransportZoneShape .
 
 omg-schema:OriginDestinationMatrixSchema
-    a                   p-plan:Variable ;
+    a                   mocat:DataSpecification, p-plan:Variable ;
     dcterms:title       "Origin destination matrix schema"@en ;
     dcterms:description "The schema of an origin-destination matrix."@en ;
-    dcterms:hasPart     omg-shacl:OriginDestinationDemandShape .
+    sh:node             omg-shacl:OriginDestinationDemandShape .
 
 
 omg-schema:RunConfigurationSchema
-    a                   p-plan:Variable ;
+    a                   mocat:DataSpecification, p-plan:Variable ;
     dcterms:title       "Run configuration schema"@en ;
     dcterms:description "The schema of a run configuration, that is conceived as key-value pairs."@en ;
-    dcterms:hasPart     omg-shacl:RunConfigurationShape .
+    sh:node             omg-shacl:RunConfigurationShape .
 
 
 omg-schema:TrafficChangeScenarioSchema
-    a               p-plan:Variable ;
+    a               mocat:DataSpecification, p-plan:Variable ;
     dcterms:title   "Traffic change scenario schema"@en ;
     dcterms:description
                     "The schema of a traffic change scenario: a set of create, update and delete operations on the nodes, edges and turn movements of the transport network."@en ;
-    dcterms:hasPart omg-shacl:TransportNodeChangeShape, omg-shacl:TransportEdgeChangeShape,
+    sh:node         omg-shacl:TransportNodeChangeShape, omg-shacl:TransportEdgeChangeShape,
                     omg-shacl:TurnMovementChangeShape .
 
 
 omg-schema:SimulationOutputSchema
-    a                   p-plan:Variable ;
+    a                   mocat:DataSpecification, p-plan:Variable ;
     dcterms:title       "Simulation output schema"@en ;
     dcterms:description "The schema of the output dataset produced by the Traffic Scout simulation model."@en ;
-    dcterms:hasPart     omg-shacl:SimulationOutputShape .
+    sh:node             omg-shacl:SimulationOutputShape .
 
 # ── NodeShapes (sh:NodeShape) ─────────────────────────────────────────────────
 omg-shacl:TransportNodeShape
@@ -742,11 +742,12 @@ spdx-purpose:application
     a spdx-sw:SoftwarePurpose .
 
 omg-simulationrun:run-001
-    a                        prov:Activity ;
+    a                        mocat:SimulationRun, prov:Activity ;
     dcterms:title            "Traffic Scout run 001 — Kortrijk 2026-06-01"@en ;
     dcterms:description      "Traffic Scout simulation run on the x-CITE Kortrijk transport network."@en ;
     p-plan:correspondsToStep omg-simulationmodel:traffic-scout ;
     sosa:usedProcedure       omg-simulationmodel:traffic-scout ;
+    sosa:hasFeatureOfInterest ex:KortrijkTransportNetwork ;
     prov:wasAssociatedWith   omg-agent:traffic-scout-v3-0 ;
     prov:startedAtTime       "2026-06-01T00:00:00Z"^^xsd:dateTime ;
     prov:endedAtTime         "2026-06-01T00:12:59Z"^^xsd:dateTime ;
@@ -756,6 +757,14 @@ omg-simulationrun:run-001
     prov:used                omg-dataset:run-001-traffic-change-scenario ;
     prov:generated           omg-dataset:traffic-scout-output-run-001 .
 
+
+# What the run is about (sosa:hasFeatureOfInterest): the transport network whose
+# traffic flows are simulated.
+ex:KortrijkTransportNetwork
+    a              sosa:FeatureOfInterest ;
+    rdfs:label     "Transport network of Kortrijk"@en , "Vervoersnetwerk van Kortrijk"@nl ;
+    sosa:isFeatureOfInterestOf omg-simulationrun:run-001 ;
+    rdfs:seeAlso   omg-dataset:xcite-kortrijk-network .
 
 # ── DATA LAYER ────────────────────────────────────────────────────────────────
 

@@ -1,7 +1,9 @@
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 # =============================================================================
 # MoCAT Ontology  (under development)
-# Uses DCAT, PROV-O and P-PLAN to represent simulation model concepts.
+# Uses DCAT, PROV-O and P-PLAN to represent simulation model concepts, aligned with
+# SSN/SOSA 2023: a SimulationModel is a sosa:Procedure, a SimulationRun a sosa:Execution,
+# so that a run can name its model with sosa:usedProcedure.
 # =============================================================================
 @prefix mocat:   <http://example.org/ontology/mocat#> .
 @prefix dcat:    <http://www.w3.org/ns/dcat#> .
@@ -13,6 +15,7 @@
 @prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix foaf:    <http://xmlns.com/foaf/0.1/> .
+@prefix sosa:    <http://www.w3.org/ns/sosa/> .
 @prefix spdx-sw:             <https://spdx.org/rdf/3.0.1/terms/Software/> .
 @prefix spdx-purpose:        <https://spdx.org/rdf/3.0.1/terms/Software/SoftwarePurpose/> .
 @prefix spdx-core:           <https://spdx.org/rdf/3.0.1/terms/Core/> .
@@ -37,6 +40,7 @@ mocat:SimulationModel
     rdfs:subClassOf prov:Plan ;
     rdfs:subClassOf p-plan:Plan ;
     rdfs:subClassOf p-plan:Step ;
+    rdfs:subClassOf sosa:Procedure ;
     rdfs:subClassOf [
         a                   owl:Restriction ;
         owl:onProperty      dcterms:title ;
@@ -95,6 +99,7 @@ mocat:SimulationRun
     rdfs:comment    "Represents the (past) activity or running a simulation once with specific run configuration parameters, input and output datasets."@en ;
     rdfs:subClassOf prov:Activity ;
     rdfs:subClassOf p-plan:Activity ;
+    rdfs:subClassOf sosa:Execution ;
     rdfs:subClassOf dcat:Resource ;
     rdfs:subClassOf [
         a                   owl:Restriction ;
