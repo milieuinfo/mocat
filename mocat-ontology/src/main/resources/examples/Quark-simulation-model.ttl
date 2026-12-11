@@ -1,0 +1,284 @@
+# =============================================================================
+# MoCAT example - QUARK (Quick Urban AiR quality using Kernels), VITO
+# (fast urban air quality model for road traffic scenarios, offered as the
+#  QUARK API: Fastrace emissions + QuarkPy dispersion)
+#
+# Structure follows the MoCAT "Simulation model vocabulary and API" specification.
+# Described: the PLAN layer (SimulationModel, DataSpecifications with SHACL shapes),
+# the software agents and the QUARK API data service. No SimulationRun or datasets.
+#
+# Sources:
+#   Documents
+#   QUARK_API_Technische_Analyse_DT_Bouwblok_v1.0.docx    QUARK API, technical analysis as a reusable building
+#                                                         block for the Flemish digital twins (VRD3, Leefbare Wijken),
+#                                                         F. Beernaert, version 1.0, June 2026, status: for review
+#   Quark API_762ddcca0d5047b081f9e56ce9ff651c-100326-1618-4.pdf
+#                                                         VITO Quark API documentation: end-points, API keys,
+#                                                         architecture, deployment and sequence diagrams
+#   Online
+#   https://atmosys.vito.be/en/quark                      (QUARK, ATMOSYS)
+#   https://atmosys.vito.be/en/atmo-street                (ATMO-Street: RIO + IFDM + OSPM)
+#   https://doi.org/10.1016/j.envsoft.2024.106032         (Degraeuwe et al. 2024, NO2 source apportionment with
+#                                                          SHERPA + QUARK, Environmental Modelling & Software 176)
+#   https://www.eionet.europa.eu/etcs/etc-atni/products/etc-atni-reports/etcacm_tp_2017_14_improved_aq_no2mapping
+#                                                         (ETC/ACM Technical Paper 2017/14, improved NO2 mapping
+#                                                          with QUARK downscaling)
+#   https://fairmode.jrc.ec.europa.eu/document/fairmode/event/presentation/oslo-technical-2022/20221018_CT1_NO2viewer.pdf
+#   https://fairmode.jrc.ec.europa.eu/document/fairmode/event/presentation/athens-technical-2023/20231005_WG1_NO2.pdf
+#                                                         (FAIRMODE: NO2 viewer for ~1000 European cities,
+#                                                          NO2 source apportionment exercise)
+#
+# The data.omgeving.vlaanderen.be identifiers of the catalog, model, agents, schemas and
+# data service are illustrative and not yet minted by the publisher.
+# =============================================================================
+
+@prefix dcat:                <http://www.w3.org/ns/dcat#> .
+@prefix dcterms:             <http://purl.org/dc/terms/> .
+@prefix foaf:                <http://xmlns.com/foaf/0.1/> .
+@prefix geo:                 <http://www.opengis.net/ont/geosparql#> .
+@prefix mocat:               <http://example.org/ontology/mocat#> .
+@prefix owl:                 <http://www.w3.org/2002/07/owl#> .
+@prefix p-plan:              <http://purl.org/net/p-plan#> .
+@prefix prov:                <http://www.w3.org/ns/prov#> .
+@prefix rdfs:                <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:                  <http://www.w3.org/ns/shacl#> .
+@prefix sosa:                <http://www.w3.org/ns/sosa/> .
+@prefix spdx-sw:             <https://spdx.org/rdf/3.0.1/terms/Software/> .
+@prefix spdx-purpose:        <https://spdx.org/rdf/3.0.1/terms/Software/SoftwarePurpose/> .
+@prefix xsd:                 <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex:                  <https://example.org/> .
+
+@prefix omg-catalog:         <https://data.omgeving.vlaanderen.be/id/catalog/> .
+@prefix omg-simulationmodel: <https://data.omgeving.vlaanderen.be/id/simulationmodel/> .
+@prefix omg-agent:           <https://data.omgeving.vlaanderen.be/id/agent/> .
+@prefix omg-schema:          <https://data.omgeving.vlaanderen.be/id/schema/> .
+@prefix omg-shacl:           <https://data.omgeving.vlaanderen.be/id/shacl/> .
+@prefix omg-dataservice:     <https://data.omgeving.vlaanderen.be/id/dataservice/> .
+
+
+# =============================================================================
+# Organisations
+# =============================================================================
+
+ex:OMG
+    a              foaf:Organization, prov:Agent ;
+    foaf:name      "Departement Omgeving"@nl ;
+    foaf:page      <https://omgeving.vlaanderen.be> .
+
+ex:VITO
+    a              foaf:Organization, prov:Agent ;
+    foaf:name      "VITO NV - Vlaamse Instelling voor Technologisch Onderzoek"@nl ;
+    foaf:page      <https://vito.be> .
+
+
+# =============================================================================
+# Catalog
+# =============================================================================
+
+omg-catalog:DataAndSimulationModelCatalogue
+    a                 dcat:Catalog ;
+    dcterms:title     "Catalogue of Simulation Models"@en ;
+    dcterms:publisher ex:OMG ;
+    mocat:model       omg-simulationmodel:quark ;
+    dcat:service      omg-dataservice:quark-api .
+
+
+# =============================================================================
+# PLAN LAYER - Simulation model
+# =============================================================================
+
+omg-simulationmodel:quark
+    a                   mocat:SimulationModel, prov:Plan, p-plan:Step, sosa:Procedure ;
+    dcterms:title       "QUARK - Quick Urban AiR quality using Kernels"@en ;
+    dcterms:alternative "QUARK"@en, "QUARK API"@en, "FastQuark"@en ;
+    dcterms:description """QUARK (Quick Urban AiR quality using Kernels) is a fast air quality model of VITO that calculates the annual average concentrations of NO2, PM10 and PM2.5 caused by road traffic at street level. It belongs to ATMOSYS, the family of air quality models of VITO, and is a light version of ATMO-Street, the reference model chain that combines RIO (interpolation of the regional background concentrations from monitoring stations), IFDM (Immission Frequency Distribution Model, dispersion of point and line sources) and OSPM (Operational Street Pollution Model, street canyons), and that calculates every hour of a year.
+
+Instead of running IFDM for every scenario, QUARK uses kernels: the IFDM dispersion pattern of a limited set of typical source configurations with a unit emission is calculated once in advance. In a QUARK run every source receives the kernel of its configuration, scaled in proportion to its actual emission. This avoids thousands of separate model runs and reduces the calculation time from hours to tens of seconds. A similar scaling approach for OSPM (street canyon effect) is in development.
+
+QUARK was developed in a project for DG ENV as a downscaling tool for EU-wide NO2 exposure assessment at a resolution of 100 m (ETC/ACM Technical Paper 2017/14). Combined with the SHERPA source-receptor model, which covers the long-range contributions while QUARK resolves the strong concentration gradients near roads, it is used for NO2 source apportionment of road traffic emissions and air quality planning in almost 1000 European cities (Degraeuwe et al. 2024; FAIRMODE NO2 viewer).
+
+The QUARK API makes the model available as a REST service that combines two models in one call: Fastrace calculates the emissions of PM10, PM2.5, NO and NOx per road segment from the traffic counts and speeds, and QuarkPy calculates the dispersion of these emissions and the resulting concentrations of NO2, PM10 and PM2.5. The current Fastrace configuration uses the Flemish fleet composition of 2023 for its emission factors; QuarkPy uses ERA5 reanalysis data (ECMWF) as meteorological input and RIO background concentrations (2022), with 2017 as the fixed reference year for the background concentrations.
+
+Every calculation is a scenario comparison. The input is a GeoJSON road network (LineStrings in WGS84, EPSG:4326) in which each road segment has a road type (HIGHWAY, URBAN or RURAL), a speed and the average hourly number of cars, bicycles and heavy vehicles, each for a before and an after situation. Vans count as cars and buses as heavy vehicles; bicycles have no emissions. The speed is preferably the effective driving speed (v85); otherwise the speed limit is used. The output consists of up to 11 files: the emissions per road segment before and after (GeoJSON) and annual average concentration maps of NO2, PM10 and PM2.5 before, after and their difference, as Cloud-Optimized GeoTIFFs at 10 m x 10 m (calculated at 20 m and resampled). Results are kept for at most one week. Monthly averages, point sources (such as wood burning or industry) and street canyons are not supported yet; future years can be calculated with future traffic data, but the background concentrations are not projected automatically.
+
+Processing is asynchronous and takes about 45 seconds for an area the size of South Kortrijk. The client registers a callback URL and receives the status changes REQUESTED, PENDING, CREATING_EMISSIONS, CREATING_CONCENTRATIONS and COMPLETED or FAILED by webhook, or polls the status endpoint; failed webhooks are not retried. The QUARK API is a FastAPI web service that publishes jobs on RabbitMQ; FastQuark Worker containers run Fastrace (the before and after emissions in parallel) and then QuarkPy. It runs on Docker Swarm on the Marvin platform of VITO, behind HAProxy, with an SQLite database and NFS storage, and with at most three parallel workers. Access is controlled by a single API key per deployment (X-API-Key header), without isolation between clients.
+
+The QUARK API was built for the European x-CITE (CitiVerse) project, where Traffic Scout (TML) calculates the traffic intensities per road segment of a mobility scenario and passes them to QUARK. In the Flemish digital twin programme (VRD3, project Leefbare Wijken of VMM) QUARK is analysed as a reusable analytics building block (algorithms and models, BB15) for interactive, neighbourhood-level analysis of traffic measures, to be coupled to the new mobility model of MOW and complemented with ATMO-Street for monthly averages."""@en ;
+    dcat:keyword        "air quality"@en, "urban air quality"@en, "road traffic emissions"@en, "dispersion model"@en,
+                        "kernels"@en, "NO2"@en, "PM10"@en, "PM2.5"@en, "exposure assessment"@en,
+                        "source apportionment"@en, "scenario analysis"@en, "digital twin"@en, "simulation"@en,
+                        "luchtkwaliteit"@nl, "verkeersemissies"@nl, "digitale tweeling"@nl ;
+    dcat:theme          <http://www.eionet.europa.eu/gemet/concept/7702> ,                                   # GEMET: simulation
+                        <http://www.eionet.europa.eu/gemet/concept/270> ,
+                        <http://publications.europa.eu/resource/authority/data-theme/ENVI> ,
+                        <http://publications.europa.eu/resource/authority/data-theme/TRAN> ;
+    dcterms:creator     ex:VITO ;
+    dcterms:publisher   ex:VITO ;
+    dcat:landingPage    <https://atmosys.vito.be/en/quark> ,
+                        <https://mapbase.marvin.vito.be/layers?config=atmosysmaps&layers=atmosysmaps%3Aeu_2010_cor_no2_wgs84_round&lat=50.05795100085644&lon=10.460376150741377&zoom=5&baselayer=street-map> ;
+    rdfs:seeAlso        <https://atmosys.vito.be/en/atmo-street> ;
+    dcterms:references  <https://doi.org/10.1016/j.envsoft.2024.106032> ,
+                        <https://www.eionet.europa.eu/etcs/etc-atni/products/etc-atni-reports/etcacm_tp_2017_14_improved_aq_no2mapping> ,
+                        <https://fairmode.jrc.ec.europa.eu/document/fairmode/event/presentation/oslo-technical-2022/20221018_CT1_NO2viewer.pdf> ,
+                        <https://fairmode.jrc.ec.europa.eu/document/fairmode/event/presentation/athens-technical-2023/20231005_WG1_NO2.pdf> ;
+    dcat:version        "0.1.10" ;                                         # version of the QUARK API OpenAPI specification
+    dcat:endpointURL    <https://fastquark.marvin.vito.be/api/docs> ;
+    mocat:input         omg-schema:QuarkScenarioSchema ;
+    mocat:output        omg-schema:QuarkEmissionNetworkSchema ,
+                        omg-schema:QuarkConcentrationMapSchema .
+
+
+# =============================================================================
+# PLAN LAYER - Data specifications (p-plan:Variable) and SHACL shapes
+# The input is a GeoJSON FeatureCollection; the outputs are GeoJSON (emissions) and
+# Cloud-Optimized GeoTIFF (concentrations). The shapes describe their structure so that
+# compatibility can be checked after conversion to RDF. Property names (sh:name) are the
+# JSON keys of the QUARK API.
+# =============================================================================
+
+# ---------------------------------------------------------------- Inputs ----
+
+omg-schema:QuarkScenarioSchema
+    a                   mocat:DataSpecification, p-plan:Variable ;
+    dcterms:title       "QUARK scenario schema"@en ;
+    dcterms:description "Scenario posted to POST /api/v1/scenario/: a GeoJSON FeatureCollection (RFC 7946, WGS84) in which each feature is a road segment (LineString) with its road type, speed and average hourly traffic counts for the before and the after situation. Traffic model output in Lambert 72 (EPSG:31370), as shapefile, in vehicle kilometres or in daily counts has to be converted first. The optional scenario_id (generated when absent) and callback URL identify the scenario and its webhook."@en ;
+    sh:node             omg-shacl:QuarkScenarioShape ,
+                        omg-shacl:QuarkRoadSegmentShape ,
+                        omg-shacl:BeforeAfterValueShape .
+
+omg-shacl:QuarkScenarioShape
+    a                   sh:NodeShape ;
+    rdfs:label          "QUARK scenario"@en ;
+    sh:targetClass      ex:QuarkScenario ;
+    sh:property         [ sh:path ex:scenarioId ; sh:name "scenario_id"@en ;
+                          sh:description "Optional UUID of the scenario; generated when omitted."@en ;
+                          sh:datatype xsd:string ;
+                          sh:pattern "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$" ;
+                          sh:maxCount 1 ] ;
+    sh:property         [ sh:path ex:callback ; sh:name "callback"@en ;
+                          sh:description "Webhook URL that receives a POST on every status change. Only one callback URL per scenario."@en ;
+                          sh:datatype xsd:anyURI ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path ex:feature ; sh:name "features"@en ;
+                          sh:node omg-shacl:QuarkRoadSegmentShape ; sh:minCount 1 ] .
+
+omg-shacl:QuarkRoadSegmentShape
+    a                   sh:NodeShape ;
+    rdfs:label          "QUARK road segment"@en ;
+    sh:targetClass      ex:QuarkRoadSegment ;
+    sh:property         [ sh:path ex:geometry ; sh:name "geometry"@en ;
+                          sh:description "LineString in WGS84 (EPSG:4326, longitude latitude)."@en ;
+                          sh:datatype geo:wktLiteral ; sh:pattern "^\\s*(<[^>]+>\\s*)?LINESTRING" ; sh:flags "i" ;
+                          sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path ex:segmentId ; sh:name "segment_id"@en ;
+                          sh:description "Unique identifier of the road segment; used to join the before and after traffic model runs."@en ;
+                          sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path ex:roadType ; sh:name "road_type"@en ;
+                          sh:description "Road type; URBAN when omitted."@en ;
+                          sh:in ( "HIGHWAY" "URBAN" "RURAL" ) ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path ex:speedLimit ; sh:name "speed_limit"@en ;
+                          sh:description "Speed in km/h, before and after. Preferably the effective driving speed (v85); otherwise the speed limit."@en ;
+                          sh:node omg-shacl:BeforeAfterValueShape ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path ex:car ; sh:name "car"@en ;
+                          sh:description "Average hourly number of passenger cars and vans (over all days, not rush hour), before and after."@en ;
+                          sh:node omg-shacl:BeforeAfterValueShape ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path ex:bike ; sh:name "bike"@en ;
+                          sh:description "Average hourly number of bicycles, before and after (no emissions)."@en ;
+                          sh:node omg-shacl:BeforeAfterValueShape ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path ex:heavy ; sh:name "heavy"@en ;
+                          sh:description "Average hourly number of heavy vehicles (trucks and buses), before and after."@en ;
+                          sh:node omg-shacl:BeforeAfterValueShape ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+omg-shacl:BeforeAfterValueShape
+    a                   sh:NodeShape ;
+    rdfs:label          "Before/after value"@en ;
+    sh:property         [ sh:path ex:before ; sh:name "before"@en ; sh:description "Value in the reference (before) situation."@en ;
+                          sh:datatype xsd:decimal ; sh:minInclusive 0 ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path ex:after ;  sh:name "after"@en ;  sh:description "Value in the scenario (after) situation."@en ;
+                          sh:datatype xsd:decimal ; sh:minInclusive 0 ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+# --------------------------------------------------------------- Outputs ----
+
+omg-schema:QuarkEmissionNetworkSchema
+    a                   mocat:DataSpecification, p-plan:Variable ;
+    dcterms:title       "QUARK emission network schema"@en ;
+    dcterms:description "Annual average emissions per road segment calculated by Fastrace, as GeoJSON files network_before__emissions.geojson and network_after__emissions.geojson (GET /api/v1/scenario/{uuid}/result/{file_name}): the road segments of the input with their emissions of PM10, PM2.5, NO and NOx."@en ;
+    sh:node             omg-shacl:QuarkSegmentEmissionShape .
+
+omg-shacl:QuarkSegmentEmissionShape
+    a                   sh:NodeShape ;
+    rdfs:label          "QUARK road segment emission"@en ;
+    sh:targetClass      ex:QuarkSegmentEmission ;
+    sh:property         [ sh:path ex:segmentId ; sh:name "segment_id"@en ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path ex:geometry ;  sh:name "geometry"@en ;
+                          sh:datatype geo:wktLiteral ; sh:pattern "^\\s*(<[^>]+>\\s*)?LINESTRING" ; sh:flags "i" ;
+                          sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path ex:situation ; sh:name "situation"@en ; sh:in ( "before" "after" ) ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path ex:emission ;  sh:name "emission"@en ;
+                          sh:description "Emission per pollutant."@en ;                 # TODO: property names and unit in the GeoJSON
+                          sh:minCount 1 ;
+                          sh:node [ a sh:NodeShape ;
+                                    sh:property [ sh:path ex:pollutant ; sh:name "pollutant"@en ;
+                                                  sh:in ( "PM10" "PM2.5" "NO" "NOx" ) ; sh:minCount 1 ; sh:maxCount 1 ] ;
+                                    sh:property [ sh:path ex:value ; sh:name "value"@en ;
+                                                  sh:datatype xsd:decimal ; sh:minInclusive 0 ; sh:minCount 1 ; sh:maxCount 1 ] ] ] .
+
+omg-schema:QuarkConcentrationMapSchema
+    a                   mocat:DataSpecification, p-plan:Variable ;
+    dcterms:title       "QUARK concentration map schema"@en ;
+    dcterms:description "Annual average concentration maps calculated by QuarkPy, as Cloud-Optimized GeoTIFFs at 10 m x 10 m (calculated at 20 m and resampled): network_{before|after|diff}__concentrations_{NO2|PM10|PM25}_10x10_cog.tif, one per situation (before, after and the difference) and pollutant, nine files in all. A map of an urban area can be 50 to 200 MB; the COG format allows clients to read only the tiles they need through HTTP range requests."@en ;
+    sh:node             omg-shacl:QuarkConcentrationRasterShape .
+
+omg-shacl:QuarkConcentrationRasterShape
+    a                   sh:NodeShape ;
+    rdfs:label          "QUARK concentration raster"@en ;
+    sh:targetClass      ex:QuarkConcentrationRaster ;
+    sh:property         [ sh:path ex:situation ;  sh:name "situation"@en ; sh:in ( "before" "after" "diff" ) ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path ex:pollutant ;  sh:name "pollutant"@en ; sh:in ( "NO2" "PM10" "PM25" ) ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path ex:cellSize ;   sh:name "cell size"@en ; sh:description "m"@en ;
+                          sh:datatype xsd:decimal ; sh:hasValue 10.0 ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path ex:timeAggregation ; sh:name "time aggregation"@en ; sh:in ( "annual average" ) ; sh:maxCount 1 ] ;
+    sh:property         [ sh:path ex:concentration ; sh:name "concentration"@en ;
+                          sh:description "Annual average concentration per cell; negative values are possible in the difference map."@en ;   # TODO: unit (µg/m3?)
+                          sh:datatype xsd:decimal ; sh:minCount 1 ] .
+
+
+# =============================================================================
+# EXECUTION LAYER - Agents (software) and data service
+# =============================================================================
+
+omg-agent:quarkapi
+    a                        mocat:Agent, prov:SoftwareAgent, spdx-sw:Package ;
+    foaf:name                "QuarkAPI (FastAPI REST service: scenario handling, authentication, persistence, job orchestration over RabbitMQ)"@en ;
+    spdx-sw:packageVersion   "0.1.10" ;                                         # version of the OpenAPI specification
+    spdx-sw:downloadLocation <https://git.vito.be/projects/MARVIN-ATMOSYS/repos/quarkapi> ;
+    spdx-sw:homePage         <https://atmosys.vito.be/en/quark> ;
+    spdx-sw:primaryPurpose   spdx-purpose:application ;
+    prov:actedOnBehalfOf     ex:VITO .
+
+# The worker runs Fastrace and QuarkPy; its version is not documented.
+omg-agent:fastquarkworker
+    a                        prov:SoftwareAgent, spdx-sw:Package ;
+    foaf:name                "FastQuark Worker (containerised worker that runs Fastrace emission and QuarkPy dispersion jobs)"@en ;
+    spdx-sw:downloadLocation <https://git.vito.be/projects/MARVIN-ATMOSYS/repos/fastquarkworker> ;
+    spdx-sw:primaryPurpose   spdx-purpose:application ;
+    prov:actedOnBehalfOf     ex:VITO .                                          # TODO: worker, Fastrace and QuarkPy versions
+
+omg-agent:fastquark-deploy
+    a                        spdx-sw:Package ;
+    foaf:name                "fastquark_deploy (Docker Compose templates, image tags, HAProxy routing and network configuration for the Marvin platform)"@en ;
+    spdx-sw:downloadLocation <https://git.vito.be/projects/MARVIN-ATMOSYS/repos/fastquark_deploy> ;
+    spdx-sw:primaryPurpose   spdx-purpose:configuration .
+
+spdx-purpose:application
+    a spdx-sw:SoftwarePurpose .
+
+spdx-purpose:configuration
+    a spdx-sw:SoftwarePurpose .
+
+omg-dataservice:quark-api
+    a                     dcat:DataService ;
+    dcterms:title         "QUARK API v1"@en ;
+    dcterms:description   "POST /scenario/ (start a scenario), GET /scenario/{uuid} (original input), GET /scenario/{uuid}/status (status and file locations), GET /scenario/{uuid}/result/{file_name} (result file), POST /dummy/callback (callback test, no authentication), GET /hello/ and /health/liveness, /health/readiness (no authentication). All scenario endpoints require the X-API-Key header. Test environment: https://fastquark.marvintest.vito.be/api."@en ;
+    dcterms:publisher     ex:VITO ;
+    dcat:endpointURL      <https://fastquark.marvin.vito.be/api> ;
+    dcat:endpointDescription <https://fastquark.marvin.vito.be/api/openapi.json> .   # TODO: confirm path of the OpenAPI document
