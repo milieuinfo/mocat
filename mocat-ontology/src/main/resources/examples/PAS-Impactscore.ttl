@@ -179,29 +179,17 @@ omg-simulationmodel:pas-impactscore
     a                   mocat:SimulationModel, prov:Plan, p-plan:Step, sosa:Procedure ;
     dcterms:title       "PAS-berekening - Impactscoretool"@nl, "PAS calculation - Impact score tool"@en ;
     dcterms:alternative "Impactscoretool"@nl, "Impactscore"@nl ;
-    dcterms:description """The impact score tool calculates the impact of livestock farms and other (non-agricultural)
-nitrogen sources on European protected nature areas (habitat directive areas, SBZ-H) in Flanders and the
-Netherlands. It is part of the PAS-berekening web application of Departement Omgeving, next to the
-depositietrendtool, depositietoenametool and PAS-referentietool.
-A permit applicant (or a consultant) models the emission sources of a project: free emission points (stacks)
-and barns with their animal occupation, housing systems, reducing measures and ventilation openings.
-Barns with natural ventilation are modelled with line sources (facade openings), over which the barn
-emissions are distributed pro rata the ventilation area (width x line length / covering factor).
-The NH3, NOx and SO2 emissions are passed to IMPACT (see omg-simulationmodel:impact), which calculates the
-foreground deposition on a receptor grid (20 m up to 1708 m, 100 m up to 10708 m and 250 m up to 20 km from the
-sources) with the IFDM dispersion model, VLOPS dry deposition velocities and the VLOPS background deposition.
-The impact score is the contribution of the project to the critical deposition value (KDW) of the
-nitrogen-sensitive habitats, in percent, at the most impacted location where the KDW is exceeded,
-ignoring locations smaller than an area threshold of 401 m2. Scores are given for eutrophication
-(vermesting, kg N/ha/year) and acidification (verzuring, Zeq/ha/year) in Flanders, and for eutrophication
-in the Netherlands.
-Under the Stikstofdecreet (2024) the score determines whether an appropriate assessment (passende beoordeling)
-and the depositietrendtool are needed: impact score > 0.025 % for livestock farms and manure processing
-installations, > 1 % for stationary sources and mobility. An IIOA with an impact score >= 50 % is a peak
-polluter (piekbelaster). The impact score report is added to the permit application in the Omgevingsloket;
-the permitting authority can reopen the calculation in the tool.
-The application is written in Java (Spring Boot) with a Lit web components frontend, PostgreSQL/PostGIS,
-RabbitMQ and S3 object storage. It has been developed since 2016."""@en ;
+    dcterms:description """The impact score tool calculates the impact of livestock farms and other (non-agricultural) nitrogen sources on European protected nature areas (habitat directive areas, SBZ-H) in Flanders and the Netherlands. It is part of the PAS-berekening web application of Departement Omgeving, next to the depositietrendtool, depositietoenametool and PAS-referentietool.
+
+A permit applicant (or a consultant) models the emission sources of a project: free emission points (stacks) and barns with their animal occupation, housing systems, reducing measures and ventilation openings. Barns with natural ventilation are modelled with line sources (facade openings), over which the barn emissions are distributed pro rata the ventilation area (width x line length / covering factor).
+
+The NH3, NOx and SO2 emissions are passed to IMPACT (see omg-simulationmodel:impact), which calculates the foreground deposition on a receptor grid (20 m up to 1708 m, 100 m up to 10708 m and 250 m up to 20 km from the sources) with the IFDM dispersion model, VLOPS dry deposition velocities and the VLOPS background deposition.
+
+The impact score is the contribution of the project to the critical deposition value (KDW) of the nitrogen-sensitive habitats, in percent, at the most impacted location where the KDW is exceeded, ignoring locations smaller than an area threshold of 401 m2. Scores are given for eutrophication (vermesting, kg N/ha/year) and acidification (verzuring, Zeq/ha/year) in Flanders, and for eutrophication in the Netherlands.
+
+Under the Stikstofdecreet (2024) the score determines whether an appropriate assessment (passende beoordeling) and the depositietrendtool are needed: impact score > 0.025 % for livestock farms and manure processing installations, > 1 % for stationary sources and mobility. An IIOA with an impact score >= 50 % is a peak polluter (piekbelaster). The impact score report is added to the permit application in the Omgevingsloket; the permitting authority can reopen the calculation in the tool.
+
+The application is written in Java (Spring Boot) with a Lit web components frontend, PostgreSQL/PostGIS, RabbitMQ and S3 object storage. It has been developed since 2016."""@en ;
     dcat:keyword        "nitrogen deposition"@en, "impact score"@en, "Natura 2000"@en, "habitat directive"@en,
                         "critical deposition value"@en, "ammonia"@en, "nitrogen oxides"@en, "eutrophication"@en,
                         "acidification"@en, "livestock farm"@en, "environmental permit"@en, "simulation"@en,
@@ -246,26 +234,13 @@ omg-simulationmodel:impact
     dcterms:title       "IMPACT - luchtkwaliteits- en geurmodellering voor agro-industriële bronnen en verkeer"@nl ,
                         "IMPACT - air quality and deposition modelling for agro-industrial sources and traffic"@en ;
     dcterms:alternative "IMPACT"@nl, "Impact rekenengine"@nl ;
-    dcterms:description """IMPACT calculates the air quality (immission concentrations) and the dry and wet deposition
-caused by emission sources in Flanders: point sources (stacks, ventilation openings), line sources (e.g. facade
-openings of naturally ventilated barns, emission per metre), area sources and, through Fastrace, road traffic.
-A scenario groups sources, pollutants, receptors, parameters and visualisations.
-The dispersion is calculated with IFDM (Immission Frequency Distribution Model, VITO): IMPACT generates the IFDM
-configuration and input files and submits the job over RabbitMQ to the IFDM Runner, which splits it into sub-jobs
-for IFDM workers and merges the results. Every scenario calculates concentrations; for a deposition calculation
-the IFDM Runner multiplies the concentration in each receptor point with the VLOPS dry deposition velocity (cm/s)
-of the 1 km x 1 km VLOPS cell (WCS layers hh_vlops_{nhx|noy|sox}_vd_1km_{tag}). IFDM settings for a PAS scenario:
-VLOPS coupling (IFDM_COUPLING_VLOPS=1), deposition up to 40 km from the sources, wet deposition through a wash-out
-coefficient per pollutant, building downwash type NONE or GUIDO, wind dependency per source, and the meteo zone and
-meteo year of the scenario.
-In a scenario with VLOPS coupling (scenario type PAS) IMPACT post-processes the deposition: the single pollutants are
-summed to vermesting (NH3 + NOx, kg N/ha/year, via the nitrogen fraction of the molar mass) and verzuring (NH3 + NOx +
-SO2, Zeq/ha/year), the VLOPS background deposition (hh_vlops_{tmd|tzd}_1km_{tag}) is added, and optionally a double-count
-correction is applied: per VLOPS cell the mean foreground deposition is subtracted from the background (if smaller).
-The receptor height is no longer chosen by the user (ADR 0001, October 2026): 4.0 m with VLOPS coupling, 1.5 m otherwise.
-IMPACT is a web application (Spring Boot 4.1, Java 25, Lit frontend, PostgreSQL/PostGIS, RabbitMQ, S3/MinIO) of
-Departement Omgeving with a REST API (/api/v1) used by PAS-berekening; it is also used directly by consultants for
-air quality and odour studies in environmental impact assessments."""@en ;
+    dcterms:description """IMPACT calculates the air quality (immission concentrations) and the dry and wet deposition caused by emission sources in Flanders: point sources (stacks, ventilation openings), line sources (e.g. facade openings of naturally ventilated barns, emission per metre), area sources and, through Fastrace, road traffic. A scenario groups sources, pollutants, receptors, parameters and visualisations.
+
+The dispersion is calculated with IFDM (Immission Frequency Distribution Model, VITO): IMPACT generates the IFDM configuration and input files and submits the job over RabbitMQ to the IFDM Runner, which splits it into sub-jobs for IFDM workers and merges the results. Every scenario calculates concentrations; for a deposition calculation the IFDM Runner multiplies the concentration in each receptor point with the VLOPS dry deposition velocity (cm/s) of the 1 km x 1 km VLOPS cell (WCS layers hh_vlops_{nhx|noy|sox}_vd_1km_{tag}). IFDM settings for a PAS scenario: VLOPS coupling (IFDM_COUPLING_VLOPS=1), deposition up to 40 km from the sources, wet deposition through a wash-out coefficient per pollutant, building downwash type NONE or GUIDO, wind dependency per source, and the meteo zone and meteo year of the scenario.
+
+In a scenario with VLOPS coupling (scenario type PAS) IMPACT post-processes the deposition: the single pollutants are summed to vermesting (NH3 + NOx, kg N/ha/year, via the nitrogen fraction of the molar mass) and verzuring (NH3 + NOx + SO2, Zeq/ha/year), the VLOPS background deposition (hh_vlops_{tmd|tzd}_1km_{tag}) is added, and optionally a double-count correction is applied: per VLOPS cell the mean foreground deposition is subtracted from the background (if smaller). The receptor height is no longer chosen by the user (ADR 0001, October 2026): 4.0 m with VLOPS coupling, 1.5 m otherwise.
+
+IMPACT is a web application (Spring Boot 4.1, Java 25, Lit frontend, PostgreSQL/PostGIS, RabbitMQ, S3/MinIO) of Departement Omgeving with a REST API (/api/v1) used by PAS-berekening; it is also used directly by consultants for air quality and odour studies in environmental impact assessments."""@en ;
     dcat:keyword        "air quality"@en, "dispersion model"@en, "IFDM"@en, "VLOPS"@en, "deposition"@en,
                         "concentration"@en, "luchtkwaliteit"@nl, "verspreidingsmodel"@nl, "depositie"@nl ;
     dcat:theme          <http://www.eionet.europa.eu/gemet/concept/7702> ,                                   # GEMET: simulation
@@ -305,10 +280,7 @@ air quality and odour studies in environmental impact assessments."""@en ;
 omg-schema:ImpactscoreScenarioSchema
     a                   mocat:DataSpecification, p-plan:Variable ;
     dcterms:title       "Impact score scenario schema"@en ;
-    dcterms:description """Scenario of a permit application, as entered in the web application or posted to
-POST /api/v1/impactscorescenario. A scenario has a new situation (nieuweSituatie: the situation on site)
-and optionally the situation reported in 2012 (gerapporteerdeSituatie, compensation for the background with
-double-count correction). Each situation consists of free emission points and/or barns."""@en ;
+    dcterms:description "Scenario of a permit application, as entered in the web application or posted to POST /api/v1/impactscorescenario. A scenario has a new situation (nieuweSituatie: the situation on site) and optionally the situation reported in 2012 (gerapporteerdeSituatie, compensation for the background with double-count correction). Each situation consists of free emission points and/or barns."@en ;
     sh:node             omg-shacl:ImpactscoreScenarioShape ,
                         omg-shacl:SituationShape ,
                         omg-shacl:EmissionPointShape ,
@@ -451,11 +423,7 @@ omg-shacl:VentilationOpeningShape
     a                   sh:NodeShape ;
     rdfs:label          "Ventilation opening"@en ;
     sh:targetClass      ex:VentilatieOpening ;
-    rdfs:comment        """With mechanical ventilation an opening is an emission point (coordinate, height, diameter,
-temperature, flow rate, direction) and emissions are distributed pro rata the flow rate. With natural ventilation
-via line sources an opening is a line (facade opening) with a height above ground level, a width and a covering;
-emissions are distributed pro rata the ventilation area = width x line length / oppervlakteVerkleiningsfactor
-and passed to the dispersion model as emission per metre (kg/year/m)."""@en ;
+    rdfs:comment        "With mechanical ventilation an opening is an emission point (coordinate, height, diameter, temperature, flow rate, direction) and emissions are distributed pro rata the flow rate. With natural ventilation via line sources an opening is a line (facade opening) with a height above ground level, a width and a covering; emissions are distributed pro rata the ventilation area = width x line length / oppervlakteVerkleiningsfactor and passed to the dispersion model as emission per metre (kg/year/m)."@en ;
     sh:property         [ sh:path        ex:lijn ;
                           sh:name        "lijn"@nl ;
                           sh:description "Line of the opening (LineString, Lambert 72) for natural ventilation via line sources."@en ;
@@ -560,9 +528,7 @@ omg-shacl:ScoreMapConfigurationShape
 omg-schema:BerekeningskaderSchema
     a                   mocat:DataSpecification, p-plan:Variable ;
     dcterms:title       "Calculation framework (berekeningskader) schema"@en ;
-    dcterms:description """A calculation framework fixes the versions (tags) of the reference data used in a calculation:
-VLOPS maps, biological valuation map (BWK), search zones, nature target map, KDW list. Examples: 'algemeen gebruik:
-update 2026' (default, most recent), 'piekbelasters 2020/2021/2022', 'vrijstellingsregeling'."""@en ;
+    dcterms:description "A calculation framework fixes the versions (tags) of the reference data used in a calculation: VLOPS maps, biological valuation map (BWK), search zones, nature target map, KDW list. Examples: 'algemeen gebruik: update 2026' (default, most recent), 'piekbelasters 2020/2021/2022', 'vrijstellingsregeling'."@en ;
     sh:node             omg-shacl:BerekeningskaderShape .
 
 omg-shacl:BerekeningskaderShape
@@ -587,9 +553,7 @@ omg-shacl:BerekeningskaderShape
 omg-schema:VlopsDepositionMapSchema
     a                   mocat:DataSpecification, p-plan:Variable ;
     dcterms:title       "VLOPS deposition map schema"@en ;
-    dcterms:description """Background deposition calculated with the VLOPS model (VMM) on a 1 km x 1 km grid: total
-eutrophying nitrogen deposition (tmd, kg N/ha/year) and total acidifying deposition (tzd, Zeq/ha/year), read
-through WCS as GeoTIFF coverages (EPSG:31370) named hh_vlops_{tmd|tzd}_1km_{tag}. The tag encodes the VLOPS version, emission year and meteo year (e.g. 26MZ24M517: VLOPS26, emissions 2024, meteo 2017)."""@en ;
+    dcterms:description "Background deposition calculated with the VLOPS model (VMM) on a 1 km x 1 km grid: total eutrophying nitrogen deposition (tmd, kg N/ha/year) and total acidifying deposition (tzd, Zeq/ha/year), read through WCS as GeoTIFF coverages (EPSG:31370) named hh_vlops_{tmd|tzd}_1km_{tag}. The tag encodes the VLOPS version, emission year and meteo year (e.g. 26MZ24M517: VLOPS26, emissions 2024, meteo 2017)."@en ;
     sh:node             omg-shacl:VlopsCellShape .
 
 omg-shacl:VlopsCellShape
@@ -605,11 +569,7 @@ omg-shacl:VlopsCellShape
 omg-schema:NitrogenSensitiveHabitatMapSchema
     a                   mocat:DataSpecification, p-plan:Variable ;
     dcterms:title       "Nitrogen-sensitive habitat map schema"@en ;
-    dcterms:description """Nitrogen-sensitive habitats inside the habitat directive (sub)areas with their KDW for vermesting
-and verzuring, derived from the BWK habitat map, the provisional search zones (zoekzones) and the nature target map
-(natuurstreefbeelden). The structure follows the MercatorNet WFS feature types nz:nz_n_gevoelige_habitats_sbz_{year}
-(all habitats per parcel, with main code, code and percentage) and nz:nz_kdw_vermesting_verzuring_{year} (KDW map:
-only the habitat with the lowest KDW per parcel, without codes and percentage)."""@en ;
+    dcterms:description "Nitrogen-sensitive habitats inside the habitat directive (sub)areas with their KDW for vermesting and verzuring, derived from the BWK habitat map, the provisional search zones (zoekzones) and the nature target map (natuurstreefbeelden). The structure follows the MercatorNet WFS feature types nz:nz_n_gevoelige_habitats_sbz_{year} (all habitats per parcel, with main code, code and percentage) and nz:nz_kdw_vermesting_verzuring_{year} (KDW map: only the habitat with the lowest KDW per parcel, without codes and percentage)."@en ;
     sh:node             omg-shacl:NitrogenSensitiveHabitatShape .
 
 omg-shacl:NitrogenSensitiveHabitatShape
@@ -676,11 +636,7 @@ omg-shacl:HabitatDirectiveSubareaShape
 omg-schema:ImpactScenarioRequestSchema
     a                   mocat:DataSpecification, p-plan:Variable ;
     dcterms:title       "IMPACT scenario request schema"@en ;
-    dcterms:description """JSON request (impact-rest-api ScenarioDTO) to POST /api/v1/scenarioberekening of IMPACT: meteo
-year and zone, VLOPS coupling and tag, background deposition and double-count correction switches, pollutant
-parameters, point and line sources with their emissions, the receptor grid, stack downwash and source depletion
-options, the deposition definitions (pollutant, unit, variants) and a callback URL. Geometries are GeoJSON in
-Lambert 72 (EPSG:31370)."""@en ;
+    dcterms:description "JSON request (impact-rest-api ScenarioDTO) to POST /api/v1/scenarioberekening of IMPACT: meteo year and zone, VLOPS coupling and tag, background deposition and double-count correction switches, pollutant parameters, point and line sources with their emissions, the receptor grid, stack downwash and source depletion options, the deposition definitions (pollutant, unit, variants) and a callback URL. Geometries are GeoJSON in Lambert 72 (EPSG:31370)."@en ;
     sh:node             omg-shacl:ImpactScenarioRequestShape ,
                         omg-shacl:ImpactPollutantShape ,
                         omg-shacl:ImpactPointSourceShape ,
@@ -788,10 +744,7 @@ omg-shacl:ImpactGridReceptorShape
 omg-schema:VlopsDepositionVelocityMapSchema
     a                   mocat:DataSpecification, p-plan:Variable ;
     dcterms:title       "VLOPS dry deposition velocity map schema"@en ;
-    dcterms:description """Dry deposition velocity (vd, cm/s) of NHx, NOy or SOx calculated with VLOPS (VMM) on a 1 km x 1 km grid
-(GeoTIFF coverage hh_vlops_{nhx|noy|sox}_vd_1km_{tag}, EPSG:31370). The IFDM Runner multiplies the IFDM concentration
-in each receptor point with the deposition velocity of its VLOPS cell. Since VLOPS24 the runner reads the secured
-'_domeinVLNL' layers (domain Flanders + Netherlands)."""@en ;
+    dcterms:description "Dry deposition velocity (vd, cm/s) of NHx, NOy or SOx calculated with VLOPS (VMM) on a 1 km x 1 km grid (GeoTIFF coverage hh_vlops_{nhx|noy|sox}_vd_1km_{tag}, EPSG:31370). The IFDM Runner multiplies the IFDM concentration in each receptor point with the deposition velocity of its VLOPS cell. Since VLOPS24 the runner reads the secured '_domeinVLNL' layers (domain Flanders + Netherlands)."@en ;
     sh:node             omg-shacl:VlopsDepositionVelocityCellShape .
 
 omg-shacl:VlopsDepositionVelocityCellShape
@@ -808,13 +761,7 @@ omg-shacl:VlopsDepositionVelocityCellShape
 omg-schema:ForegroundDepositionGridSchema
     a                   mocat:DataSpecification, p-plan:Variable ;
     dcterms:title       "IMPACT deposition GeoPackage schema"@en ;
-    dcterms:description """Deposition per receptor cell as returned by IMPACT (GET /api/v1/scenario/{id}/deposities,
-application/geopackage+sqlite). The GeoPackage has a layer grid_receptoren (polygon, resolutie_m), a layer
-deposities (polygon EPSG:31370 with one column per {polluent}_{eenheid}_{variant}, e.g. VERMESTING_KGN_HA_JAAR_VOORGROND)
-and the tables scenario_metadata and databron_versies (VLOPS_KAARTLAGEN, IFDM, METEOJAAR). Deposition variants:
-VOORGROND (project only), VOORGROND_EN_ACHTERGROND (plus VLOPS background), DUBBELTELCORRECTIE, TOTAAL, DROOG,
-GECOMBINEERD. Receptor cells are 20 m within 1708 m of the sources, 100 m within 10708 m and 250 m up to 20 km,
-limited to the habitat directive areas within that distance."""@en ;
+    dcterms:description "Deposition per receptor cell as returned by IMPACT (GET /api/v1/scenario/{id}/deposities, application/geopackage+sqlite). The GeoPackage has a layer grid_receptoren (polygon, resolutie_m), a layer deposities (polygon EPSG:31370 with one column per {polluent}_{eenheid}_{variant}, e.g. VERMESTING_KGN_HA_JAAR_VOORGROND) and the tables scenario_metadata and databron_versies (VLOPS_KAARTLAGEN, IFDM, METEOJAAR). Deposition variants: VOORGROND (project only), VOORGROND_EN_ACHTERGROND (plus VLOPS background), DUBBELTELCORRECTIE, TOTAAL, DROOG, GECOMBINEERD. Receptor cells are 20 m within 1708 m of the sources, 100 m within 10708 m and 250 m up to 20 km, limited to the habitat directive areas within that distance."@en ;
     sh:node             omg-shacl:ReceptorCellDepositionShape .
 
 omg-shacl:ReceptorCellDepositionShape
@@ -866,10 +813,7 @@ omg-shacl:ImpactscoreShape
 omg-schema:SignificanceClassSchema
     a                   mocat:DataSpecification, p-plan:Variable ;
     dcterms:title       "Significance class schema"@en ;
-    dcterms:description """GeoPackage (GET /api/v1/impactscorescenario/{uuid}/features) with, per criterion and area type
-(HABITATS, HABITATS_ZOEKZONES), a layer HABITATS_MET_OVERSCHREDEN_KDW_{criterium}_{gebied} and a layer
-SIGNIFICANTIEKLASSEN_{criterium}_{gebied}: the overlap of each receptor cell with each habitat where the KDW is
-exceeded, with the habitat name, KDW, total deposition, deposition per pollutant and significance class."""@en ;
+    dcterms:description "GeoPackage (GET /api/v1/impactscorescenario/{uuid}/features) with, per criterion and area type (HABITATS, HABITATS_ZOEKZONES), a layer HABITATS_MET_OVERSCHREDEN_KDW_{criterium}_{gebied} and a layer SIGNIFICANTIEKLASSEN_{criterium}_{gebied}: the overlap of each receptor cell with each habitat where the KDW is exceeded, with the habitat name, KDW, total deposition, deposition per pollutant and significance class."@en ;
     sh:node             omg-shacl:SignificanceClassShape .
 
 omg-shacl:SignificanceClassShape
@@ -901,10 +845,7 @@ omg-shacl:SignificanceClassShape
 omg-schema:ImpactscoreReportSchema
     a                   mocat:DataSpecification, p-plan:Variable ;
     dcterms:title       "Impact score report schema"@en ;
-    dcterms:description """Report of a calculation (report page of the web application, to be added to the permit
-application): scenario number and name, input of all situations, impact scores, the versions of the data sources
-used (VLOPS maps, IFDM, meteo year, habitat maps, KDW list) and a map of the significance classes. A report
-can be copied ('kopieer scenario') to recalculate with the most recent data."""@en ;
+    dcterms:description "Report of a calculation (report page of the web application, to be added to the permit application): scenario number and name, input of all situations, impact scores, the versions of the data sources used (VLOPS maps, IFDM, meteo year, habitat maps, KDW list) and a map of the significance classes. A report can be copied ('kopieer scenario') to recalculate with the most recent data."@en ;
     sh:node             omg-shacl:ImpactscoreReportShape .
 
 omg-shacl:ImpactscoreReportShape
@@ -979,8 +920,7 @@ spdx-purpose:application
 ex-simulationrun:impactscore-example-dairy-farm
     a                        mocat:SimulationRun, prov:Activity ;
     dcterms:title            "Impact score calculation - example dairy farm (algemeen gebruik: update 2026)"@en ;
-    dcterms:description      """Impact score of a fictitious dairy farm that applies for an environmental permit for a new
-naturally ventilated barn for 150 dairy cows, modelled with two line source openings."""@en ;
+    dcterms:description      "Impact score of a fictitious dairy farm that applies for an environmental permit for a new naturally ventilated barn for 150 dairy cows, modelled with two line source openings."@en ;
     p-plan:correspondsToStep omg-simulationmodel:pas-impactscore ;
     sosa:usedProcedure       omg-simulationmodel:pas-impactscore ;
     sosa:hasFeatureOfInterest ex:SBZ-H-Vlaanderen , ex:Natura2000-Nederland ;
@@ -1004,12 +944,7 @@ naturally ventilated barn for 150 dairy cows, modelled with two line source open
 ex-simulationrun:impactscore-example-dairy-farm-impact
     a                        mocat:SimulationRun, prov:Activity ;
     dcterms:title            "IMPACT deposition calculation - example dairy farm"@en ;
-    dcterms:description      """IMPACT scenario started by PAS-berekening (POST /api/v1/scenarioberekening): meteo zone
-STABROEK, meteo year 2017, VLOPS coupling with tag 26MZ24M517 (dry deposition velocities and background deposition),
-no double-count correction (no reported 2012 situation), no stack downwash, source depletion with profile correction,
-receptor height 4.0 m, pollutants NH3 (vd 0.01 m/s, lambda 7.78E-5), NOx (vd 0.0025 m/s, lambda 7.22E-7) and SO2
-(vd 0.01 m/s, lambda 7.78E-5), two line sources (emission per metre), receptor grid of 20/100/250 m within 20 km.
-The IFDM Runner split the job over IFDM workers and multiplied the concentrations with the VLOPS deposition velocities."""@en ;
+    dcterms:description      "IMPACT scenario started by PAS-berekening (POST /api/v1/scenarioberekening): meteo zone STABROEK, meteo year 2017, VLOPS coupling with tag 26MZ24M517 (dry deposition velocities and background deposition), no double-count correction (no reported 2012 situation), no stack downwash, source depletion with profile correction, receptor height 4.0 m, pollutants NH3 (vd 0.01 m/s, lambda 7.78E-5), NOx (vd 0.0025 m/s, lambda 7.22E-7) and SO2 (vd 0.01 m/s, lambda 7.78E-5), two line sources (emission per metre), receptor grid of 20/100/250 m within 20 km. The IFDM Runner split the job over IFDM workers and multiplied the concentrations with the VLOPS deposition velocities."@en ;
     dcterms:isPartOf         ex-simulationrun:impactscore-example-dairy-farm ;
     p-plan:correspondsToStep omg-simulationmodel:impact ;
     sosa:usedProcedure       omg-simulationmodel:impact ;
@@ -1054,10 +989,7 @@ ex:StudyAreaExampleDairyFarm
 ex-dataset:impactscore-scenario-example-dairy-farm
     a                             dcat:Dataset ;
     dcterms:title                 "Impact score scenario - example dairy farm"@en ;
-    dcterms:description           """New situation: one barn, natural ventilation via line sources, 150 dairy cows
-(illustrative codes), two facade openings of 60 m long and 2 m wide at 1.5 m above ground level, covered with a
-windbreak net (factor 3). The barn emission calculated with the Stalemissies emission factors is 1 425 kg NH3/year
-(illustrative). No reported 2012 situation."""@en ;
+    dcterms:description           "New situation: one barn, natural ventilation via line sources, 150 dairy cows (illustrative codes), two facade openings of 60 m long and 2 m wide at 1.5 m above ground level, covered with a windbreak net (factor 3). The barn emission calculated with the Stalemissies emission factors is 1 425 kg NH3/year (illustrative). No reported 2012 situation."@en ;
     dcterms:creator               ex:ExampleDairyFarm ;
     dcterms:publisher             ex:OMG ;
     dcterms:spatial               [ a dcterms:Location , geo:Feature ;
@@ -1099,9 +1031,7 @@ ex:ExampleBarn
 omg-dataset:impactscore-berekeningskader-2026
     a                             dcat:Dataset ;
     dcterms:title                 "Berekeningskader 'algemeen gebruik: update 2026'"@nl ;
-    dcterms:description           """Default and most recent calculation framework since the update of 29 October 2026:
-VLOPS_KAARTEN 26MZ24M517 (VLOPS26, emissions 2024, meteo 2017), BIOLOGISCHWAARDERINGSKAART 10-12-2025,
-ZOEKZONESKAART 'zoekzones v0.2 (update 2025)', NATUURSTREEFBEELDENKAART 'juni 2026', KDW_LIJST BIJGESTELD."""@en ;
+    dcterms:description           "Default and most recent calculation framework since the update of 29 October 2026: VLOPS_KAARTEN 26MZ24M517 (VLOPS26, emissions 2024, meteo 2017), BIOLOGISCHWAARDERINGSKAART 10-12-2025, ZOEKZONESKAART 'zoekzones v0.2 (update 2025)', NATUURSTREEFBEELDENKAART 'juni 2026', KDW_LIJST BIJGESTELD."@en ;
     dcterms:publisher             ex:OMG ;
     dcterms:issued                "2026-10-29"^^xsd:date ;
     mocat:conformsToSpecification omg-schema:BerekeningskaderSchema ;
@@ -1120,9 +1050,7 @@ ex:AlgemeenGebruikUpdate2026
 ex-dataset:impact-scenario-example-dairy-farm
     a                             dcat:Dataset ;
     dcterms:title                 "IMPACT scenario request - example dairy farm"@en ;
-    dcterms:description           """ScenarioDTO generated by PAS-berekening from the impact score scenario: the barn emission
-distributed over the two openings pro rata the ventilation area and passed as line sources in kg/year/m, the
-pollutant parameters, VLOPS tag 26MZ24M517 and the receptor grid within 20 km of the sources."""@en ;
+    dcterms:description           "ScenarioDTO generated by PAS-berekening from the impact score scenario: the barn emission distributed over the two openings pro rata the ventilation area and passed as line sources in kg/year/m, the pollutant parameters, VLOPS tag 26MZ24M517 and the receptor grid within 20 km of the sources."@en ;
     dcterms:publisher             ex:OMG ;
     dcat:distribution             ex-distribution:impact-scenario-example-dairy-farm-json ;
     mocat:conformsToSpecification omg-schema:ImpactScenarioRequestSchema ;
@@ -1137,10 +1065,7 @@ omg-dataset:hh-vlops-tmd-1km-26MZ24M517
     a                             dcat:Dataset ;
     dcterms:identifier            "e2b1245c-34e5-5118-9091-9851bc648792" ;
     dcterms:title                 "VLOPS kaarten - Totale stikstofdepositie (VLOPS26, meteo 2017, emissies 2024)"@nl ;
-    dcterms:description           """Deze VLOPS-kaart toont de gemodelleerde totale stikstofdepositie (tmd) voor gans Vlaanderen
-(in kg N/ha·jaar) op 1x1 km². Deze kaart werd berekend met VLOPS26 (gebaseerd op OPS 5.3.1.0), de emissiecijfers voor
-NH3 en NOx in 2024 en de meteorologische gegevens van 2017. Voor deze kaart werden de resultaten voor de totale depositie
-van NHx en NOy bij elkaar opgeteld zonder een bijtelling."""@nl ;
+    dcterms:description           "Deze VLOPS-kaart toont de gemodelleerde totale stikstofdepositie (tmd) voor gans Vlaanderen (in kg N/ha·jaar) op 1x1 km². Deze kaart werd berekend met VLOPS26 (gebaseerd op OPS 5.3.1.0), de emissiecijfers voor NH3 en NOx in 2024 en de meteorologische gegevens van 2017. Voor deze kaart werden de resultaten voor de totale depositie van NHx en NOy bij elkaar opgeteld zonder een bijtelling."@nl ;
     dcat:keyword                  "VLOPS"@nl, "modellering"@nl, "stikstof"@nl, "ammoniak"@nl, "stikstofdepositie"@nl ;
     dcat:theme                    <http://inspire.ec.europa.eu/theme/hh> ,                              # INSPIRE: Menselijke gezondheid en veiligheid
                                   <http://publications.europa.eu/resource/authority/data-theme/ENVI> ;
@@ -1166,10 +1091,7 @@ omg-dataset:hh-vlops-tzd-1km-26MZ24M517
     a                             dcat:Dataset ;
     dcterms:identifier            "2d7b89c9-5a61-5c86-8c5d-571600cb483c" ;
     dcterms:title                 "VLOPS kaarten - Totale verzurende depositie (VLOPS26, meteo 2017, emissies 2024)"@nl ;
-    dcterms:description           """Deze VLOPS-kaart toont de gemodelleerde totale verzurende depositie (tzd) voor gans Vlaanderen
-(in Zeq/ha·jaar) op 1x1 km². Deze kaart werd berekend met VLOPS26 (gebaseerd op OPS 5.3.1.0), de emissiecijfers voor
-NH3 en NOx in 2024 en de meteorologische gegevens van 2017. Voor deze kaart werden de resultaten voor de totale depositie
-van NHx, NOy en SOx bij elkaar opgeteld zonder een bijtelling."""@nl ;
+    dcterms:description           "Deze VLOPS-kaart toont de gemodelleerde totale verzurende depositie (tzd) voor gans Vlaanderen (in Zeq/ha·jaar) op 1x1 km². Deze kaart werd berekend met VLOPS26 (gebaseerd op OPS 5.3.1.0), de emissiecijfers voor NH3 en NOx in 2024 en de meteorologische gegevens van 2017. Voor deze kaart werden de resultaten voor de totale depositie van NHx, NOy en SOx bij elkaar opgeteld zonder een bijtelling."@nl ;
     dcat:keyword                  "VLOPS"@nl, "modellering"@nl, "stikstof"@nl, "stikstofdepositie"@nl, "verzuring"@nl ;
     dcat:theme                    <http://inspire.ec.europa.eu/theme/hh> ,
                                   <http://publications.europa.eu/resource/authority/data-theme/ENVI> ;
@@ -1195,9 +1117,7 @@ omg-dataset:hh-vlops-nhx-vd-1km-26MZ24M517
     a                             dcat:Dataset ;
     dcterms:identifier            "0e1daf5a-3409-50ef-936d-ed3721d92c10" ;
     dcterms:title                 "VLOPS kaarten - NH3 - NHx droge depositiesnelheid (VLOPS26, meteo 2017, emissies 2024)"@nl ;
-    dcterms:description           """Deze VLOPS-kaart toont de gemodelleerde droge depositiesnelheid (vd) van NHx (in cm/s) voor gans
-Vlaanderen op 1x1 km². Deze kaart werd berekend met VLOPS26 (gebaseerd op OPS 5.3.1.0), de emissiecijfers voor NH3
-in 2024 en de meteorologische gegevens van 2017."""@nl ;
+    dcterms:description           "Deze VLOPS-kaart toont de gemodelleerde droge depositiesnelheid (vd) van NHx (in cm/s) voor gans Vlaanderen op 1x1 km². Deze kaart werd berekend met VLOPS26 (gebaseerd op OPS 5.3.1.0), de emissiecijfers voor NH3 in 2024 en de meteorologische gegevens van 2017."@nl ;
     dcat:keyword                  "VLOPS"@nl, "modellering"@nl, "depositiesnelheid"@nl ;
     dcat:theme                    <http://inspire.ec.europa.eu/theme/hh> ,
                                   <http://publications.europa.eu/resource/authority/data-theme/ENVI> ;
@@ -1222,9 +1142,7 @@ omg-dataset:hh-vlops-noy-vd-1km-26MZ24M517
     a                             dcat:Dataset ;
     dcterms:identifier            "8d3ff22d-de8b-5748-90f9-180c70b89e77" ;
     dcterms:title                 "VLOPS kaarten - NOx - NOy droge depositiesnelheid (VLOPS26, meteo 2017, emissies 2024)"@nl ;
-    dcterms:description           """Deze VLOPS-kaart toont de gemodelleerde droge depositiesnelheid (vd) van NOy (in cm/s) voor gans
-Vlaanderen op 1x1 km². Deze kaart werd berekend met VLOPS26 (gebaseerd op OPS 5.3.1.0), de emissiecijfers voor NOx
-in 2024 en de meteorologische gegevens van 2017."""@nl ;
+    dcterms:description           "Deze VLOPS-kaart toont de gemodelleerde droge depositiesnelheid (vd) van NOy (in cm/s) voor gans Vlaanderen op 1x1 km². Deze kaart werd berekend met VLOPS26 (gebaseerd op OPS 5.3.1.0), de emissiecijfers voor NOx in 2024 en de meteorologische gegevens van 2017."@nl ;
     dcat:keyword                  "VLOPS"@nl, "modellering"@nl, "depositiesnelheid"@nl ;
     dcat:theme                    <http://inspire.ec.europa.eu/theme/hh> ,
                                   <http://publications.europa.eu/resource/authority/data-theme/ENVI> ;
@@ -1249,9 +1167,7 @@ omg-dataset:hh-vlops-sox-vd-1km-26MZ24M517
     a                             dcat:Dataset ;
     dcterms:identifier            "c6395f7b-b8e3-566c-801b-de9c76285e00" ;
     dcterms:title                 "VLOPS kaarten - SO2 - SOx droge depositiesnelheid (VLOPS26, meteo 2017, emissies 2024)"@nl ;
-    dcterms:description           """Deze VLOPS-kaart toont de gemodelleerde droge depositiesnelheid (vd) van SOx (in cm/s) voor gans
-Vlaanderen op 1x1 km². Deze kaart werd berekend met VLOPS26 (gebaseerd op OPS 5.3.1.0), de emissiecijfers voor SO2
-in 2024 en de meteorologische gegevens van 2017."""@nl ;
+    dcterms:description           "Deze VLOPS-kaart toont de gemodelleerde droge depositiesnelheid (vd) van SOx (in cm/s) voor gans Vlaanderen op 1x1 km². Deze kaart werd berekend met VLOPS26 (gebaseerd op OPS 5.3.1.0), de emissiecijfers voor SO2 in 2024 en de meteorologische gegevens van 2017."@nl ;
     dcat:keyword                  "VLOPS"@nl, "modellering"@nl, "depositiesnelheid"@nl ;
     dcat:theme                    <http://inspire.ec.europa.eu/theme/hh> ,
                                   <http://publications.europa.eu/resource/authority/data-theme/ENVI> ;
@@ -1276,13 +1192,7 @@ omg-dataset:nz-n-gevoelige-habitats-sbz-2026
     a                             dcat:Dataset ;
     dcterms:identifier            "1015bf20-e31e-5061-86c1-6b7c67c7a15a" ;
     dcterms:title                 "Stikstofgevoelige habitats in SBZ-H vermesting en verzuring 2026"@nl ;
-    dcterms:description           """De laag geeft alle stikstofgevoelige habitats en hun bijhorende kritische depositiewaarden (KDW)
-voor vermesting en verzuring binnen habitatrichtlijngebied weer, en dit voor de actuele habitats, de tot doel gestelde
-habitats in de voorlopige zoekzones en de habitats onder passend beheer. In tegenstelling tot de KDW-kaart worden in deze
-laag alle stikstofgevoelige habitats en hun KDW weergegeven, ook indien het gaat om meerdere habitats per perceel.
-De KDW wordt uitgedrukt in kg N per hectare per jaar voor vermesting en zuurequivalenten (ZEQ) per hectare per jaar
-voor verzuring. De data wordt afgenomen door de online PAS-berekening (impactscore: te beschermen habitats,
-significantieklassen)."""@nl ;
+    dcterms:description           "De laag geeft alle stikstofgevoelige habitats en hun bijhorende kritische depositiewaarden (KDW) voor vermesting en verzuring binnen habitatrichtlijngebied weer, en dit voor de actuele habitats, de tot doel gestelde habitats in de voorlopige zoekzones en de habitats onder passend beheer. In tegenstelling tot de KDW-kaart worden in deze laag alle stikstofgevoelige habitats en hun KDW weergegeven, ook indien het gaat om meerdere habitats per perceel. De KDW wordt uitgedrukt in kg N per hectare per jaar voor vermesting en zuurequivalenten (ZEQ) per hectare per jaar voor verzuring. De data wordt afgenomen door de online PAS-berekening (impactscore: te beschermen habitats, significantieklassen)."@nl ;
     dcat:keyword                  "Passende beoordeling"@nl, "habitats"@nl, "Programmatische aanpak stikstof"@nl,
                                   "Natura 2000"@nl, "Habitatrichtlijn"@nl, "Speciale BeschermingsZone"@nl ;
     dcat:theme                    <http://inspire.ec.europa.eu/theme/nz> ,                              # INSPIRE: Gebieden met natuurrisico's
@@ -1307,11 +1217,7 @@ omg-dataset:nz-kdw-vermesting-verzuring-2026
     a                             dcat:Dataset ;
     dcterms:identifier            "6a7aabc9-403d-5129-aebd-25c12faa08f4" ;
     dcterms:title                 "KDW-kaart vermesting en verzuring 2026"@nl ;
-    dcterms:description           """De laag geeft de kritische depositiewaarden (KDW) voor vermesting en verzuring binnen
-habitatrichtlijngebied weer van de actuele habitats, de tot doel gestelde habitats in de voorlopige zoekzones en de
-habitats onder passend beheer, met per perceel enkel het meest gevoelige habitat. De KDW's zijn conform het INBO-advies
-Vanden Borre et al. (2024). De PAS-berekening gebruikt deze laag als kaart van de meest kritische gebieden in Vlaanderen
-(bepalen van KDW-overschrijding en de gevoeligste habitats)."""@nl ;
+    dcterms:description           "De laag geeft de kritische depositiewaarden (KDW) voor vermesting en verzuring binnen habitatrichtlijngebied weer van de actuele habitats, de tot doel gestelde habitats in de voorlopige zoekzones en de habitats onder passend beheer, met per perceel enkel het meest gevoelige habitat. De KDW's zijn conform het INBO-advies Vanden Borre et al. (2024). De PAS-berekening gebruikt deze laag als kaart van de meest kritische gebieden in Vlaanderen (bepalen van KDW-overschrijding en de gevoeligste habitats)."@nl ;
     dcat:keyword                  "stikstof"@nl, "kritische depositiewaarden"@nl, "habitats"@nl, "habitattypes"@nl, "impactscore"@nl ;
     dcat:theme                    <http://inspire.ec.europa.eu/theme/nz> ,
                                   <http://publications.europa.eu/resource/authority/data-theme/ENVI> ;
@@ -1336,11 +1242,7 @@ omg-dataset:ps-hbtrl-deel
     a                             dcat:Dataset ;
     dcterms:identifier            "A84A87F5-5607-4019-A8DB-9D52A827786B" ;
     dcterms:title                 "Habitatrichtlijn(deel)gebieden"@nl ;
-    dcterms:description           """Afbakeningen van de habitatrichtlijngebieden (speciale beschermingszones, SBZ-H) in uitvoering van
-de Habitatrichtlijn 92/43/EEG, goedgekeurd door de Vlaamse Regering op 4 mei 2001 en aangevuld (o.a. waterzone van het
-IJzer- en Schelde-estuarium, 2008; deelgebied 11 'Boterakker' van BE2200037, 2013). Wordt aangeboden als de lagen
-ps:ps_hbtrl (gebieden) en ps:ps_hbtrl_deel (deelgebieden). De PAS-berekening gebruikt de deelgebieden om de te
-beschermen stikstofgevoelige habitats af te bakenen."""@nl ;
+    dcterms:description           "Afbakeningen van de habitatrichtlijngebieden (speciale beschermingszones, SBZ-H) in uitvoering van de Habitatrichtlijn 92/43/EEG, goedgekeurd door de Vlaamse Regering op 4 mei 2001 en aangevuld (o.a. waterzone van het IJzer- en Schelde-estuarium, 2008; deelgebied 11 'Boterakker' van BE2200037, 2013). Wordt aangeboden als de lagen ps:ps_hbtrl (gebieden) en ps:ps_hbtrl_deel (deelgebieden). De PAS-berekening gebruikt de deelgebieden om de te beschermen stikstofgevoelige habitats af te bakenen."@nl ;
     dcat:keyword                  "Natura 2000"@nl, "habitatrichtlijngebieden"@nl, "speciale beschermingszones"@nl, "natuurbehoud"@nl ;
     dcat:theme                    <http://inspire.ec.europa.eu/theme/ps> ,                              # INSPIRE: Beschermde gebieden
                                   <http://data.europa.eu/bna/c_dd313021> ,                              # HVD: Aardobservatie en milieu

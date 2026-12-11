@@ -4,6 +4,9 @@ import be.vlaanderen.omgeving.rdfvalidator.RdfUtils;
 import be.vlaanderen.omgeving.rdfvalidator.ValidationResult;
 import org.apache.jena.rdf.model.Model;
 import org.apache.jena.rdf.model.ModelFactory;
+import org.apache.jena.rdf.model.RDFNode;
+import org.apache.jena.rdf.model.Statement;
+import org.apache.jena.vocabulary.DCTerms;
 import org.apache.jena.vocabulary.RDF;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -12,7 +15,9 @@ import scala.collection.JavaConverters;
 
 import java.io.File;
 import java.net.URISyntaxException;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -64,6 +69,32 @@ public class ExamplesValidationTest {
             assertTrue(result.valid(),
                     "Vocabulaire-overtredingen in " + file.getName() + ":\n" + String.join("\n", messages));
         }
+    }
+
+    /**
+     * Opmaakregel: beschrijvingen bevatten geen harde regeleinden. Applicaties tonen een regeleinde letterlijk,
+     * dus een regeleinde staat er enkel om een nieuwe paragraaf te beginnen, als een lege regel ("\n\n").
+     * Geen witruimte aan het begin of einde, geen enkelvoudige regeleinden, geen meerdere lege regels.
+     */
+    private static final Pattern PARAGRAPH_TEXT = Pattern.compile("[^\\s](?:[^\\n]*[^\\s])?(?:\\n\\n[^\\s](?:[^\\n]*[^\\s])?)*");
+
+    @Test
+    void descriptionsContainLineBreaksOnlyBetweenParagraphs() {
+        List<String> violations = new ArrayList<>();
+        for (File file : exampleFiles) {
+            Model model = RdfUtils.parseTurtle(file);
+            for (Statement st : model.listStatements(null, DCTerms.description, (RDFNode) null).toList()) {
+                if (!st.getObject().isLiteral()) continue;
+                String text = st.getLiteral().getLexicalForm();
+                if (!PARAGRAPH_TEXT.matcher(text).matches()) {
+                    violations.add(file.getName() + ": " + st.getSubject() + " \""
+                            + text.substring(0, Math.min(80, text.length())).replace("\n", "\\n") + "...\"");
+                }
+            }
+        }
+        assertTrue(violations.isEmpty(),
+                "Beschrijvingen met regeleinden binnen een paragraaf (gebruik enkel \"\\n\\n\" tussen paragrafen):\n"
+                        + String.join("\n", violations));
     }
 
     @Test

@@ -79,16 +79,13 @@ omg-simulationmodel:selem-lulucf
     a                   mocat:SimulationModel, prov:Plan, p-plan:Step ;
     dcterms:title       "Spatially Explicit Landuse Emission Model (SELEM - LULUCF)"@en ;
     dcterms:alternative "Spatially Explicit Landuse Emission Model"@en ;
-    dcterms:description """SELEM is a proof-of-concept calculation method for the reporting of greenhouse gas (GHG) emissions and carbon
-removals from Land Use, Land Use Change and Forestry (LULUCF), following the IPCC guidelines.
-SELEM was developed by the Flemish Region in the period 2025-2026 as a proof-of-concept to replace spreadsheet-based calucation methods.
-It uses location-specific (geographically explicit, IPCC approach 3) rasterized land use data (e.g. 10 m x 10 m raster cells)
-and works with arbitrary land use categories that are not hard-coded in the model.
-For each raster tile it calculates a land use change matrix (reference year 1990), the carbon reservoir,
-the change in carbon stock (delta carbon) and the resulting emissions, and aggregates these into an
-emission inventory . It can calculate emissions and removals of the
-past, or of the future for policy scenarios (WEM, WAM, WOM).
-The tool is built written in Python (NumPy) and calculation can be executed in parallel using pySpark."""@en ;
+    dcterms:description """SELEM is a proof-of-concept calculation method for the reporting of greenhouse gas (GHG) emissions and carbon removals from Land Use, Land Use Change and Forestry (LULUCF), following the IPCC guidelines.
+
+SELEM was developed by the Flemish Region in the period 2025-2026 as a proof-of-concept to replace spreadsheet-based calculation methods. It uses location-specific (geographically explicit, IPCC approach 3) rasterized land use data (e.g. 10 m x 10 m raster cells) and works with arbitrary land use categories that are not hard-coded in the model.
+
+For each raster tile it calculates a land use change matrix (reference year 1990), the carbon reservoir, the change in carbon stock (delta carbon) and the resulting emissions, and aggregates these into an emission inventory. It can calculate emissions and removals of the past, or of the future for policy scenarios (WEM, WAM, WOM).
+
+The tool is written in Python (NumPy) and calculation can be executed in parallel using pySpark."""@en ;
     dcat:keyword        "LULUCF"@en, "greenhouse gas emissions"@en, "carbon removals"@en, "land use"@en,
                         "land use change"@en, "forestry"@en, "carbon stock"@en, "IPCC"@en,
                         "emission inventory"@en, "simulation"@en ;
@@ -138,8 +135,7 @@ The tool is built written in Python (NumPy) and calculation can be executed in p
 omg-schema:LULUCFRunConfigurationSchema
     a                   mocat:DataSpecification, p-plan:Variable ;
     dcterms:title       "SELEM run configuration schema"@en ;
-    dcterms:description """Key-value settings of a single run (the .env file): S3 bucket, start and end year,
-and the object paths of the input and output datasets."""@en ;
+    dcterms:description "Key-value settings of a single run (the .env file): S3 bucket, start and end year, and the object paths of the input and output datasets."@en ;
     sh:node             omg-shacl:LULUCFRunConfigurationShape .
 
 omg-shacl:LULUCFRunConfigurationShape
@@ -199,8 +195,7 @@ omg-shacl:LULUCFRunConfigurationShape
 omg-schema:LULUCFLandUseSchema
     a                   mocat:DataSpecification, p-plan:Variable ;
     dcterms:title       "LULUCF land use raster schema"@en ;
-    dcterms:description """Yearly land use classification as a GeoTIFF raster. Each cell value is the code
-of a land use category from the land use category codelist."""@en ;
+    dcterms:description "Yearly land use classification as a GeoTIFF raster. Each cell value is the code of a land use category from the land use category codelist."@en ;
     sh:node             omg-shacl:LandUseRasterShape .
 
 omg-shacl:LandUseRasterShape
@@ -235,8 +230,7 @@ omg-shacl:LandUseRasterShape
 omg-schema:LULUCFLandUseCategorySchema
     a                   mocat:DataSpecification, p-plan:Variable ;
     dcterms:title       "LULUCF land use category codelist schema"@en ;
-    dcterms:description """Codelist of land use categories. Categories are not hard-coded in the model; a category can
-have a parent category (e.g. 51 permeable and 52 non-permeable settlement area under 5 settlement area)."""@en ;
+    dcterms:description "Codelist of land use categories. Categories are not hard-coded in the model; a category can have a parent category (e.g. 51 permeable and 52 non-permeable settlement area under 5 settlement area)."@en ;
     sh:node             omg-shacl:LandUseCategoryShape .
 
 omg-shacl:LandUseCategoryShape
@@ -273,10 +267,7 @@ omg-shacl:LandUseCategoryShape
 omg-schema:LULUCFParameterSchema
     a                   mocat:DataSpecification, p-plan:Variable ;
     dcterms:title       "LULUCF parameter schema"@en ;
-    dcterms:description """Parameter values ("kengetallen") per land use category, at raster level where available:
-carbon stocks, C/N ratios and N2O emission factors (emission factor, leaching fraction, emission factor for
-leaching and runoff). Each value has an IPCC tier (tier 2: study / experimental; tier 3: monitoring or
-modelling) and an uncertainty interval."""@en ;
+    dcterms:description """Parameter values ("kengetallen") per land use category, at raster level where available: carbon stocks, C/N ratios and N2O emission factors (emission factor, leaching fraction, emission factor for leaching and runoff). Each value has an IPCC tier (tier 2: study / experimental; tier 3: monitoring or modelling) and an uncertainty interval."""@en ;
     sh:node             omg-shacl:LULUCFParameterShape .
 
 omg-shacl:LULUCFParameterShape
@@ -339,8 +330,7 @@ omg-shacl:TerritoryShape
 omg-schema:LULUCFPolicyScenarioSchema
     a                   mocat:DataSpecification, p-plan:Variable ;
     dcterms:title       "LULUCF future policy scenario schema"@en ;
-    dcterms:description """Future policy scenario for projections: WEM (with existing measures), WAM (with additional
-measures) or WOM (without measures), expressed as projected land use per year."""@en ;
+    dcterms:description "Future policy scenario for projections: WEM (with existing measures), WAM (with additional measures) or WOM (without measures), expressed as projected land use per year."@en ;
     sh:node             omg-shacl:PolicyScenarioShape .
 
 omg-shacl:PolicyScenarioShape
@@ -365,8 +355,7 @@ omg-shacl:PolicyScenarioShape
 omg-schema:LULUCFLandUseChangeSchema
     a                   mocat:DataSpecification, p-plan:Variable ;
     dcterms:title       "LULUCF land use change matrix schema"@en ;
-    dcterms:description """Land use change matrix (10 m x 10 m, reference year 1990) that accounts for intermediate
-transitions, e.g. permanent grassland only after 20 years and young forest becoming forest only after 20 years."""@en ;
+    dcterms:description "Land use change matrix (10 m x 10 m, reference year 1990) that accounts for intermediate transitions, e.g. permanent grassland only after 20 years and young forest becoming forest only after 20 years."@en ;
     sh:node             omg-shacl:LandUseChangeShape .
 
 omg-shacl:LandUseChangeShape
